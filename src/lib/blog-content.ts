@@ -1687,6 +1687,776 @@ export const blogPosts: BlogPost[] = [
       "feature:audiences",
     ],
   },
+
+  // ------------------------------------------------- 9. soft opt-in (spoke)
+  /*
+    The consent cluster is a hub and spokes. The hub is gdpr-opt-in-vs-opt-out,
+    which answers "opt-in or opt-out?" and keeps only a short soft opt-in section.
+    This spoke owns the soft opt-in queries ("soft opt in gdpr", "soft opt in vs
+    hard opt in", "pecr soft opt in") that Search Console shows the hub already
+    ranking for, so the detail lives here and the hub links down to it.
+  */
+  {
+    slug: "soft-opt-in-gdpr-pecr",
+    title: "Soft opt-in under GDPR and PECR: when you can email customers without consent",
+    published: "2026-11-29",
+    updated: "2026-11-29",
+    readMinutes: 9,
+    topic: "Compliance",
+    metaTitle: "Soft opt-in under GDPR and PECR: rules and examples",
+    metaDescription:
+      "The soft opt-in lets you email existing customers about similar products without consent. The four conditions, what counts as a sale, B2B, and the EU and UK differences.",
+    keywords: [
+      "soft opt in gdpr",
+      "soft opt-in gdpr",
+      "gdpr soft opt in",
+      "soft opt in pecr",
+      "soft opt in vs hard opt in",
+      "soft opt in existing customers",
+      "eprivacy article 13(2)",
+      "pecr regulation 22",
+    ],
+    summary:
+      "The soft opt-in lets you send marketing email to an existing customer without asking for consent first, but only about your own similar products, and only if you offered a way to refuse when you took their address and in every email since. It comes from the ePrivacy Directive and the UK's PECR, not from the GDPR.",
+    keyTakeaways: [
+      "Soft opt-in is an exception to the consent rule for marketing email. Source: ePrivacy Directive Article 13(2) in the EU, regulation 22(3) of PECR in the UK.",
+      "Four conditions: you got the address through a sale (or, in the UK, negotiations for one), you market your own products, they are similar, and a free refusal is offered at collection and in every message.",
+      "A newsletter signup is not a sale. Neither is a contest entry or a downloaded ebook. Those need ordinary (hard) opt-in.",
+      "If you did not offer the refusal when you collected the address, you cannot rely on the soft opt-in for that person later.",
+      "Each EU country implemented it in its own law, so the details vary. Germany reads \"sale\" strictly; the UK reads it a little wider.",
+      "There is no soft opt-in for cookies. That is a different rule.",
+      "This is a description of the rules, not legal advice.",
+    ],
+    sections: [
+      {
+        heading: "What the soft opt-in is",
+        blocks: [
+          {
+            kind: "p",
+            text: "Under EU law, marketing email needs prior consent (ePrivacy Directive Article 13(1)). The soft opt-in is the one standing exception. Article 13(2) says that where you obtain a customer's email address \"in the context of the sale of a product or a service\", you may use it for direct marketing \"of its own similar products or services\", provided the customer is \"clearly and distinctly\" given the opportunity to object, free of charge and easily, when the address is collected and in every message.",
+          },
+          {
+            kind: "p",
+            text: "The UK kept the same rule in the Privacy and Electronic Communications Regulations 2003 (PECR), regulation 22(3). The ICO's direct marketing guidance is where the term \"soft opt-in\" comes from, and the contrast term is hard opt-in: ordinary consent, where the person actively agreed.",
+          },
+          {
+            kind: "p",
+            text: "Note what the soft opt-in is not. It is not a GDPR lawful basis, and it does not replace the GDPR. It only answers the ePrivacy question of whether you need consent to send. You still need a lawful basis for the processing (usually legitimate interest, Article 6(1)(f), for this case), a privacy notice that mentions it, and you must stop the moment someone objects (Article 21(3)). [The hub guide on opt-in vs opt-out](/blog/gdpr-opt-in-vs-opt-out) explains how the two laws fit together.",
+          },
+          {
+            kind: "note",
+            title: "Not legal advice",
+            text: "This is a plain-language description of the rules and how they map onto a SaaS signup and checkout. Your position depends on where you and your customers are and what you sell. Ask a lawyer about your specific case.",
+          },
+        ],
+      },
+      {
+        heading: "The four conditions, one by one",
+        blocks: [
+          {
+            kind: "table",
+            caption: "Soft opt-in conditions, EU and UK wording",
+            head: ["Condition", "EU (ePrivacy Art. 13(2))", "UK (PECR reg. 22(3))", "In practice"],
+            rows: [
+              [
+                "How you got the address",
+                "\"In the context of the sale of a product or a service\"",
+                "\"In the course of the sale or negotiations for the sale\"",
+                "A purchase. In the UK, also someone who actively asked about buying, such as requesting a quote",
+              ],
+              [
+                "Whose products",
+                "\"Its own\"",
+                "\"That person's\"",
+                "Only the business that collected the address. Not partners, not other group companies",
+              ],
+              [
+                "Which products",
+                "\"Similar products or services\"",
+                "\"Similar products and services only\"",
+                "Things a customer would reasonably expect to hear about given what they bought",
+              ],
+              [
+                "Refusal",
+                "Clearly offered, free and easy, at collection and in each message",
+                "A simple means of refusing, at collection and in each message",
+                "An opt-out box at checkout, and an unsubscribe link in every email",
+              ],
+            ],
+          },
+          {
+            kind: "p",
+            text: "**The sale.** The address has to come from a transaction with that person. A newsletter form, a webinar registration, a contest entry or a gated ebook is not a sale, so none of them can use the soft opt-in. The ICO reads the UK's \"negotiations for the sale\" as covering someone who actively expressed an interest in buying, such as asking for a quote. The EU text only says \"sale\", which leaves less room, and countries read it differently.",
+          },
+          {
+            kind: "p",
+            text: "**Your own products.** The exception belongs to the business that made the sale. You cannot pass the list to a sister company, and you cannot send a partner's offer under it, even to your own customers.",
+          },
+          {
+            kind: "p",
+            text: "**Similar products.** The test is what the customer would reasonably expect. Someone on your paid plan expects to hear about new features, a higher tier, or an add-on for the product they use. They do not expect marketing for an unrelated product your company also happens to sell.",
+          },
+          {
+            kind: "p",
+            text: "**The refusal, twice.** At the moment you collect the address, the customer has to be able to say no, and every message after that has to carry a working opt-out. Miss the first one and the exception never existed for that person. You cannot fix it by adding an unsubscribe link later.",
+          },
+        ],
+      },
+      {
+        heading: "Examples for a SaaS company",
+        blocks: [
+          {
+            kind: "table",
+            head: ["Situation", "Soft opt-in?", "Why"],
+            rows: [
+              [
+                "Paying customer, email about a new feature in the product they pay for",
+                "Yes",
+                "Sale, own product, similar, assuming a refusal was offered at checkout",
+              ],
+              [
+                "Paying customer, offer to upgrade to a higher plan",
+                "Yes",
+                "Same product line, clearly similar",
+              ],
+              [
+                "Paying customer, marketing for a different product your company launched",
+                "Doubtful",
+                "\"Similar\" is stretched. Ask for consent instead",
+              ],
+              [
+                "Free trial user who never paid",
+                "Grey zone",
+                "Arguably negotiations for a sale in the UK. Under the EU text, much weaker",
+              ],
+              [
+                "Free plan user, no intent to buy",
+                "Usually no",
+                "No sale and no negotiation. Ask for consent",
+              ],
+              [
+                "Newsletter subscriber",
+                "No",
+                "Not a sale. They gave consent, which is the basis you rely on",
+              ],
+              [
+                "Customer who unticked \"send me product news\" at checkout",
+                "No",
+                "They refused at collection. That ends it",
+              ],
+              [
+                "Customer list shared with a partner for a co-marketing email",
+                "No",
+                "The exception covers your own products only",
+              ],
+            ],
+          },
+          {
+            kind: "p",
+            text: "Separate from all of this: emails about the account itself, such as receipts, password resets, security notices and changes to your terms, are not marketing and need no consent at all. They stop being exempt the moment you add a promotion to them. Keep service mail plain.",
+          },
+        ],
+      },
+      {
+        heading: "B2B: where it gets country-specific",
+        blocks: [
+          {
+            kind: "p",
+            text: "The ePrivacy Directive protects natural persons and leaves it to each member state how far to protect businesses (Article 13(5)). The result is a patchwork.",
+          },
+          {
+            kind: "list",
+            items: [
+              "UK: PECR's consent rule only applies to \"individual subscribers\" (people, sole traders and some partnerships). Emailing a corporate address needs no consent under PECR, but you must identify yourself and offer an opt-out, and UK GDPR still applies when the address names a person, like jane.smith@company.com.",
+              "France: the CNIL allows marketing email to professionals without prior consent when the message relates to their job and they were told and can object. To consumers, it is consent or the soft opt-in.",
+              "Germany: section 7 UWG makes no B2B exception. Marketing email to a business needs express consent or the strict German soft opt-in in section 7(3) UWG.",
+            ],
+          },
+          {
+            kind: "p",
+            text: "If your customers are spread across Europe, the simplest safe rule is to treat business addresses like consumer ones. [Opt-in and opt-out email laws by country](/blog/email-opt-in-laws-by-country) has the full table.",
+          },
+        ],
+      },
+      {
+        heading: "Where the EU and the UK differ",
+        blocks: [
+          {
+            kind: "p",
+            text: "Germany is the strictest common reading. Section 7(3) UWG implements the soft opt-in with four conditions that match the directive, and German courts read \"in connection with a sale\" as an actual sale. Combined with the burden of proof sitting on the sender, it is safer to treat German trial users as needing consent.",
+          },
+          {
+            kind: "p",
+            text: "The UK is a little wider through \"negotiations for the sale\". The Data (Use and Access) Act 2025 also adds a version of the soft opt-in for charities, for people who supported them or expressed interest. It is being brought into force in stages, so check the ICO's current guidance before relying on it.",
+          },
+          {
+            kind: "p",
+            text: "Elsewhere, the soft opt-in idea has cousins: Canada's CASL has implied consent for existing business relationships (a purchase in the last two years, an inquiry in the last six months), and Australia's Spam Act has inferred consent. They are similar in spirit and different in detail.",
+          },
+        ],
+      },
+      {
+        heading: "How to set it up so it holds",
+        blocks: [
+          {
+            kind: "steps",
+            items: [
+              "Add a refusal option at checkout, next to the purchase: \"We'll email you about features and plans related to your subscription. [ ] No thanks.\" An unticked opt-out box or a clear unsubscribe link in the confirmation step both work; a sentence buried in the privacy policy does not.",
+              "Record which customers came in through a sale and when. That date is what the soft opt-in hangs on.",
+              "Record anyone who refused at checkout as never mailable for marketing.",
+              "Keep the content to your own similar products. When in doubt, ask for consent instead.",
+              "Put a one-click unsubscribe in every marketing email, and act on it immediately.",
+              "For everyone who is not a customer, use ordinary opt-in: an unticked box or a dedicated form, ideally confirmed by [double opt-in](/blog/gdpr-double-opt-in).",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "How day3 handles it",
+        blocks: [
+          {
+            kind: "p",
+            text: "day3 keeps the two routes apart. Subscribers who come in through a [signup form](/features/signup-forms) go through double opt-in by default, which is hard opt-in with proof. Customers you email under the soft opt-in usually come from your own app, through the API or an import, and you can keep them in their own audience so the basis for each list is obvious.",
+          },
+          {
+            kind: "p",
+            text: "Every campaign carries a one-click unsubscribe (RFC 8058) and an unsubscribe link, which is the refusal-in-every-message condition. Topics let a customer stop promotions while keeping product updates. Unsubscribes go to a suppression list that a later import cannot undo, and transactional mail such as password resets keeps working after a marketing unsubscribe. day3 is EU-hosted; see [the GDPR page](/gdpr) and [day3 for EU companies](/for/eu-companies).",
+          },
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "What is the soft opt-in under GDPR?",
+        a: "Strictly it is not a GDPR rule. It comes from Article 13(2) of the ePrivacy Directive (regulation 22(3) of PECR in the UK). It lets you send marketing email to existing customers about your own similar products without asking for consent, provided you offered a free way to refuse when you collected the address and in every message.",
+      },
+      {
+        q: "What is the difference between soft opt-in and hard opt-in?",
+        a: "Hard opt-in is ordinary consent: the person actively agreed, for example by ticking an unticked box. Soft opt-in needs no consent but only works for existing customers, your own similar products, and with a refusal offered at collection and in every email.",
+      },
+      {
+        q: "Does a free trial or free plan count as a sale for the soft opt-in?",
+        a: "It is a grey zone. In the UK, a trial that is a step toward buying may fit \"negotiations for the sale\". The EU text only says \"sale\", and stricter countries such as Germany read that as an actual purchase. For free users with no intent to buy, ask for consent.",
+      },
+      {
+        q: "Can I use the soft opt-in for newsletter subscribers?",
+        a: "No. A newsletter signup is not a sale. Newsletter subscribers gave consent, and consent is the basis you rely on for them.",
+      },
+      {
+        q: "Does the soft opt-in apply to B2B email?",
+        a: "It depends on the country. The UK's PECR consent rule does not cover corporate subscribers at all. France allows job-relevant email to professionals with an opt-out. Germany makes no B2B exception. Treating business addresses like consumer ones is the safe default across the EU.",
+      },
+      {
+        q: "Can I use the soft opt-in for SMS?",
+        a: "Yes. The ePrivacy Directive and PECR define electronic mail to include text messages, so the same conditions apply. The refusal has to be offered for texts too, typically a STOP reply.",
+      },
+      {
+        q: "Is there a soft opt-in for cookies?",
+        a: "No. Cookies fall under a different rule, Article 5(3) of the ePrivacy Directive, which requires consent for non-essential cookies with an exemption for strictly necessary ones. The soft opt-in only covers marketing by email and text.",
+      },
+      {
+        q: "What happens if I did not offer an opt-out when I collected the address?",
+        a: "Then the soft opt-in does not apply to that person, and adding an unsubscribe link later does not cure it. You would need their consent before sending marketing email.",
+      },
+    ],
+    related: [
+      "blog:gdpr-opt-in-vs-opt-out",
+      "blog:email-opt-in-laws-by-country",
+      "blog:gdpr-double-opt-in",
+      "blog:email-sms-consent-separate-checkboxes",
+      "page:/gdpr",
+      "for:eu-companies",
+      "feature:signup-forms",
+    ],
+  },
+
+  // ------------------------------------------- 10. laws by country (spoke)
+  /*
+    Owns the "opt in vs opt out" and "email marketing law opt-in" queries that are
+    not specifically about the GDPR. One comparison table is the point of the page.
+    Penalty figures are quoted as the statutes set them and phrased so they do
+    not go stale when the FTC adjusts for inflation.
+  */
+  {
+    slug: "email-opt-in-laws-by-country",
+    title: "Opt-in and opt-out email laws by country: GDPR, PECR, CAN-SPAM, CASL",
+    published: "2026-11-29",
+    updated: "2026-11-29",
+    readMinutes: 10,
+    topic: "Compliance",
+    metaTitle: "Opt-in vs opt-out email laws by country: GDPR, CAN-SPAM, CASL",
+    metaDescription:
+      "Which countries require opt-in for marketing email and which allow opt-out, in one table: the EU, Germany, France, the UK, the US, Canada and Australia, with unsubscribe deadlines.",
+    keywords: [
+      "opt in vs opt out",
+      "opt-in vs opt-out email",
+      "email marketing law opt-in",
+      "opt out email law",
+      "email opt in laws by country",
+      "can-spam vs gdpr",
+      "casl vs gdpr",
+      "pecr email marketing",
+    ],
+    summary:
+      "Most of the world requires opt-in for marketing email: the EU, the UK, Canada and Australia all want consent first, with an exception for existing customers. The United States is the big opt-out country: CAN-SPAM lets you email without consent as long as every message has a working unsubscribe. The rule that applies is usually the one where your recipient is, not where you are.",
+    keyTakeaways: [
+      "Opt-in means you need consent before the first marketing email. Opt-out means you can send until the person says stop.",
+      "Opt-in: the EU (GDPR plus ePrivacy), the UK (PECR plus UK GDPR), Canada (CASL), Australia (Spam Act 2003).",
+      "Opt-out: the United States (CAN-SPAM), with strict rules on honesty, a postal address and unsubscribes.",
+      "Every one of them has an existing-customer route: soft opt-in, implied consent or inferred consent.",
+      "Unsubscribe deadlines differ: 10 business days in the US and Canada, 5 working days in Australia, \"without undue delay\" in the EU. Gmail and Yahoo require 2 days from bulk senders everywhere.",
+      "If your list spans countries, meet the strictest rule once rather than tracking each person's country: opt-in, double opt-in, one-click unsubscribe.",
+      "This is a summary, not legal advice.",
+    ],
+    sections: [
+      {
+        heading: "Opt-in vs opt-out, defined",
+        blocks: [
+          {
+            kind: "p",
+            text: "An **opt-in** law says you may not send marketing email to someone until they agree. An **opt-out** law says you may send it, but must stop when they ask. Every law below also has rules that apply either way: say who you are, do not lie in the subject line, and include a way to unsubscribe that works.",
+          },
+          {
+            kind: "p",
+            text: "Two things trip people up. First, these laws cover marketing (commercial) email. Receipts, password resets and account notices are generally exempt from the consent rules, though not from honesty rules. Second, what matters is usually where the recipient is. A US company emailing people in Germany is subject to German rules for those people, and a Danish company emailing people in Canada is subject to CASL.",
+          },
+          {
+            kind: "note",
+            title: "Not legal advice",
+            text: "This is a plain-language summary of each law's main rules for marketing email, checked against the statute and regulator guidance named in each row. Details change and exceptions exist. Ask a lawyer about your specific case.",
+          },
+        ],
+      },
+      {
+        heading: "The comparison table",
+        blocks: [
+          {
+            kind: "table",
+            caption: "Marketing email rules by country",
+            head: ["Where", "Law", "Model", "Existing customers", "Unsubscribe deadline", "Regulator"],
+            rows: [
+              [
+                "EU",
+                "GDPR + ePrivacy Directive Art. 13",
+                "Opt-in",
+                "Soft opt-in: own similar products, refusal offered at collection and every message",
+                "Without undue delay",
+                "National data protection and telecoms authorities",
+              ],
+              [
+                "Germany",
+                "UWG section 7, GDPR",
+                "Opt-in, strictly read",
+                "Soft opt-in under section 7(3) UWG, actual sale required",
+                "Without undue delay",
+                "Courts, on claims by competitors and consumer bodies; data protection authorities",
+              ],
+              [
+                "France",
+                "CPCE Art. L34-5, GDPR",
+                "Opt-in for consumers; opt-out for job-relevant B2B",
+                "Soft opt-in for similar products",
+                "Without undue delay",
+                "CNIL",
+              ],
+              [
+                "United Kingdom",
+                "PECR reg. 22 + UK GDPR",
+                "Opt-in for individuals; corporate addresses exempt from consent",
+                "Soft opt-in, including \"negotiations for the sale\"",
+                "Without undue delay",
+                "ICO",
+              ],
+              [
+                "United States",
+                "CAN-SPAM Act (15 U.S.C. 7701 onward)",
+                "Opt-out",
+                "No consent needed for anyone",
+                "10 business days",
+                "FTC",
+              ],
+              [
+                "Canada",
+                "CASL",
+                "Opt-in (express or implied consent)",
+                "Implied consent: purchase in last 2 years, inquiry in last 6 months",
+                "10 business days",
+                "CRTC",
+              ],
+              [
+                "Australia",
+                "Spam Act 2003",
+                "Opt-in (express or inferred consent)",
+                "Inferred consent from an existing relationship",
+                "5 working days",
+                "ACMA",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        heading: "EU: GDPR plus ePrivacy",
+        blocks: [
+          {
+            kind: "p",
+            text: "Two laws work together. Article 13(1) of the ePrivacy Directive requires prior consent for marketing email; GDPR Article 4(11) defines consent as a clear affirmative action, and Recital 32 rules out pre-ticked boxes and silence. The exception is the soft opt-in in Article 13(2). [Opt-in vs opt-out under the GDPR](/blog/gdpr-opt-in-vs-opt-out) covers this with form examples, and [the soft opt-in guide](/blog/soft-opt-in-gdpr-pecr) covers the exception.",
+          },
+          {
+            kind: "p",
+            text: "Because ePrivacy is a directive, each country wrote its own version. Germany's section 7 UWG lets competitors and consumer associations sue, and courts expect the sender to prove consent, which in practice means double opt-in. France's CNIL allows marketing email to professionals without prior consent when it relates to their job and they can object. Fines under the GDPR reach 20 million euros or 4% of worldwide turnover, whichever is higher.",
+          },
+        ],
+      },
+      {
+        heading: "United Kingdom: PECR and UK GDPR",
+        blocks: [
+          {
+            kind: "p",
+            text: "Since Brexit the UK runs its own copies: UK GDPR for consent and data, PECR regulation 22 for marketing email and texts. The rules match the EU closely, with two differences that matter. PECR's consent rule covers \"individual subscribers\" only, so emailing a limited company's address needs no consent (but still needs an opt-out and your identity). And the soft opt-in covers \"negotiations for the sale\", not only completed sales.",
+          },
+          {
+            kind: "p",
+            text: "The Data (Use and Access) Act 2025 changes PECR in stages, including raising maximum fines to UK GDPR levels and adding a soft opt-in for charities. Check the ICO's direct marketing guidance for what is in force when you read this.",
+          },
+        ],
+      },
+      {
+        heading: "United States: CAN-SPAM",
+        blocks: [
+          {
+            kind: "p",
+            text: "CAN-SPAM is an opt-out law. You may send commercial email to anyone without consent, but each message must follow these rules (from the FTC's compliance guide):",
+          },
+          {
+            kind: "list",
+            items: [
+              "No false or misleading header information. The From, To and Reply-To must identify you.",
+              "No deceptive subject lines.",
+              "Identify the message as an ad, unless the recipient opted in.",
+              "Include a valid physical postal address.",
+              "Tell people how to opt out, and make the mechanism work for at least 30 days after sending.",
+              "Honour opt-outs within 10 business days. You cannot charge a fee or ask for more than an email address and preferences.",
+              "You stay responsible when a vendor sends for you.",
+            ],
+          },
+          {
+            kind: "p",
+            text: "Penalties run to more than $50,000 per violating email, adjusted for inflation each year. States cannot add a stricter opt-in rule for email, because CAN-SPAM pre-empts most state email laws. Texts are different: in the US they fall under the TCPA, which requires prior express written consent for marketing texts. [Email and SMS consent](/blog/email-sms-consent-separate-checkboxes) covers that.",
+          },
+        ],
+      },
+      {
+        heading: "Canada: CASL",
+        blocks: [
+          {
+            kind: "p",
+            text: "Canada's Anti-Spam Legislation is among the strictest. Every commercial electronic message, email or text, sent to or opened in Canada needs consent, identification of the sender with contact details, and an unsubscribe that works for at least 60 days and is honoured within 10 business days.",
+          },
+          {
+            kind: "list",
+            items: [
+              "Express consent: the person actively agreed. The request must say who is asking and why, and tell them they can withdraw. The CRTC does not accept pre-checked boxes as express consent. Express consent does not expire.",
+              "Implied consent: an existing business relationship, meaning a purchase or contract in the last two years or an inquiry in the last six months. It expires at the end of that window.",
+              "Penalties: up to C$1 million per violation for individuals and C$10 million for businesses.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Australia: Spam Act 2003",
+        blocks: [
+          {
+            kind: "p",
+            text: "Australia requires consent, express or inferred, for commercial email and texts with an Australian link. Inferred consent comes from an existing business relationship or, narrowly, from an address published conspicuously with no statement refusing marketing. Every message must identify the sender and include an unsubscribe that is honoured within five working days. The ACMA enforces it.",
+          },
+        ],
+      },
+      {
+        heading: "One list, many countries: what to actually do",
+        blocks: [
+          {
+            kind: "p",
+            text: "Tracking each subscriber's country and applying a different law to each is fragile. The simpler path is to meet the strictest common bar for everyone:",
+          },
+          {
+            kind: "steps",
+            items: [
+              "Collect consent with an unticked box or a dedicated signup form. That satisfies the EU, UK, Canada and Australia, and is more than the US asks.",
+              "Confirm it with [double opt-in](/blog/gdpr-double-opt-in). That carries the burden of proof in Germany and gives you a record everywhere.",
+              "Record when, where and how consent was given. CASL and the GDPR both put the burden of proof on you.",
+              "Put a postal address and one-click unsubscribe in every email. That covers CAN-SPAM, CASL and the Gmail and Yahoo bulk sender rules.",
+              "Act on unsubscribes immediately. The shortest legal deadline is five working days and the mailbox providers ask for two.",
+              "Use the existing-customer route only for real customers, your own similar products, and with a refusal offered at signup.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "How day3 handles it",
+        blocks: [
+          {
+            kind: "p",
+            text: "day3 is built to that strictest bar by default. [Signup forms](/features/signup-forms) use double opt-in unless you turn it off, and record when the person confirmed and the IP address they confirmed from. Every campaign carries a one-click unsubscribe header and link, the footer carries your mailing address, and unsubscribes are suppressed immediately and survive re-imports.",
+          },
+          {
+            kind: "p",
+            text: "day3 is EU-hosted with EU sub-processors, which matters if your list includes Europeans. See [the GDPR page](/gdpr) and [day3 for EU companies](/for/eu-companies).",
+          },
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "What is the difference between opt-in and opt-out email?",
+        a: "Opt-in means you need the person's consent before the first marketing email. Opt-out means you can email them until they ask you to stop. The EU, UK, Canada and Australia are opt-in; the United States is opt-out under CAN-SPAM.",
+      },
+      {
+        q: "Is email marketing opt-in or opt-out in the US?",
+        a: "Opt-out. CAN-SPAM does not require consent for commercial email, but every message must have honest headers and subject lines, a physical postal address and a working unsubscribe, and opt-outs must be honoured within 10 business days.",
+      },
+      {
+        q: "What is the law on opting out of email?",
+        a: "Every major email law requires a working unsubscribe in marketing email. Deadlines: 10 business days under CAN-SPAM and CASL, 5 working days under Australia's Spam Act, and without undue delay under the GDPR. Gmail and Yahoo require bulk senders to honour unsubscribes within 2 days.",
+      },
+      {
+        q: "Which law applies if I am in the US and my subscribers are in Europe?",
+        a: "Generally the law where the recipient is. The GDPR applies to organisations outside the EU that offer goods or services to people in the EU (Article 3(2)), and national ePrivacy rules apply to marketing email sent to them. So European subscribers need opt-in even if you are a US company.",
+      },
+      {
+        q: "Is CASL stricter than the GDPR?",
+        a: "In some ways. CASL requires consent for all commercial electronic messages, including to businesses, and has fixed time limits on implied consent. The GDPR plus ePrivacy has a broader idea of consent and higher fines. Both put the burden of proving consent on the sender.",
+      },
+      {
+        q: "Do these laws apply to transactional email?",
+        a: "The consent rules generally do not. Receipts, password resets and account notices can be sent without marketing consent. Honesty rules, such as no misleading sender information, still apply, and adding promotions to a transactional email can turn it into marketing.",
+      },
+    ],
+    related: [
+      "blog:gdpr-opt-in-vs-opt-out",
+      "blog:soft-opt-in-gdpr-pecr",
+      "blog:gdpr-double-opt-in",
+      "blog:email-sms-consent-separate-checkboxes",
+      "blog:one-click-unsubscribe-rfc-8058",
+      "page:/gdpr",
+      "for:eu-companies",
+    ],
+  },
+
+  // ---------------------------------------- 11. email and SMS consent (spoke)
+  /*
+    Written for a query Search Console shows us ranking 6.5 for, verbatim: "does
+    eprivacy require separate opt in checkboxes for email and sms, and how do top
+    platforms store per channel consent?" day3 sends email only, so the Day3
+    section says that plainly and covers what it does for the email half.
+    Platform field names are described from their public API docs, as examples
+    of the pattern, not as endorsements.
+  */
+  {
+    slug: "email-sms-consent-separate-checkboxes",
+    title: "Email and SMS consent: separate checkboxes, and how to store consent per channel",
+    published: "2026-11-29",
+    updated: "2026-11-29",
+    readMinutes: 8,
+    topic: "Compliance",
+    metaTitle: "Email and SMS consent: separate checkboxes and per-channel records",
+    metaDescription:
+      "Do you need separate opt-in checkboxes for email and SMS under the GDPR and ePrivacy? What the law says, what the EDPB expects, and a data model for per-channel consent.",
+    keywords: [
+      "separate consent email and sms",
+      "email and sms opt in checkbox",
+      "per channel consent",
+      "eprivacy sms consent",
+      "sms marketing consent gdpr",
+      "store marketing consent per channel",
+      "gdpr granular consent",
+    ],
+    summary:
+      "The law does not literally say \"one checkbox per channel\", but in practice you need one. Consent has to be specific and informed, and people must be able to withdraw it for one channel without losing the other. A separate unticked box for email and for SMS, stored as separate consent records, is the clean way to do it.",
+    keyTakeaways: [
+      "In the EU and UK, marketing by email and by text are covered by the same rule: the ePrivacy Directive and PECR both define \"electronic mail\" to include SMS.",
+      "Consent must be specific and informed (GDPR Article 4(11)). Someone who agreed to email did not agree to texts.",
+      "The EDPB's consent guidelines (05/2020) expect granular consent: separate choices for separate purposes, not one box for everything.",
+      "Withdrawal has to be as easy as consent (Article 7(3)), which means per channel: STOP for texts, unsubscribe for email.",
+      "Store consent as one record per channel and purpose, with status, timestamp, source, wording and method. Never as a single \"marketing\" boolean.",
+      "In the US, marketing texts need prior express written consent under the TCPA, a stricter bar than email. Separate boxes are effectively required there.",
+      "This is a description of the rules, not legal advice.",
+    ],
+    sections: [
+      {
+        heading: "Do you need separate checkboxes?",
+        blocks: [
+          {
+            kind: "p",
+            text: "No law in the EU or UK says \"use one checkbox per channel\". But three requirements together get you there:",
+          },
+          {
+            kind: "list",
+            items: [
+              "**Specific.** GDPR Article 4(11) requires consent to be specific. Agreeing to a newsletter by email is not agreeing to promotional texts to your phone.",
+              "**Informed.** The person has to know what they are agreeing to. A box that says \"keep me updated\" next to both an email field and a phone field does not tell them which channels you will use.",
+              "**Easy to withdraw.** Article 7(3) requires withdrawal to be as easy as giving consent. If one box covered both channels, a person who replies STOP to a text should not lose email they still want, and you need records that can tell the two apart.",
+            ],
+          },
+          {
+            kind: "p",
+            text: "The EDPB's Guidelines 05/2020 on consent make the same point under \"granularity\": where you ask for consent for several things, people should be free to choose which ones they accept. One combined box can be defended only if the wording names both channels and you will always use them together. Separate unticked boxes remove the argument entirely.",
+          },
+          {
+            kind: "note",
+            title: "Not legal advice",
+            text: "This describes the rules and a common way to model them. Your obligations depend on where your customers are and what you send. Ask a lawyer about your specific case.",
+          },
+        ],
+      },
+      {
+        heading: "Same law, two channels",
+        blocks: [
+          {
+            kind: "p",
+            text: "In the EU, the ePrivacy Directive defines \"electronic mail\" in Article 2(h) as any text, voice, sound or image message sent over a public network that can be stored until the recipient collects it. Recital 40 names SMS explicitly. So Article 13, the consent rule for marketing, covers email and texts alike, and the soft opt-in covers both. The UK's PECR uses the same definition.",
+          },
+          {
+            kind: "p",
+            text: "That means the legal standard is the same for both channels. What differs is the data and the expectation: a phone number is a different piece of personal data, texts feel more intrusive, and the person may well want one and not the other. Elsewhere the rules split further: Canada's CASL covers both with the same consent rules, while in the US email falls under CAN-SPAM (opt-out) and texts under the TCPA (prior express written consent).",
+          },
+          {
+            kind: "table",
+            caption: "Consent for marketing email vs marketing SMS",
+            head: ["", "Email", "SMS"],
+            rows: [
+              ["EU", "Consent, or soft opt-in (ePrivacy Art. 13)", "Same rule: consent, or soft opt-in"],
+              ["UK", "Consent, or soft opt-in (PECR reg. 22)", "Same rule: consent, or soft opt-in"],
+              ["US", "No consent needed (CAN-SPAM), opt-out required", "Prior express written consent (TCPA), not a condition of purchase"],
+              ["Canada", "Express or implied consent (CASL)", "Same rule"],
+              ["How people withdraw", "Unsubscribe link and one-click header", "Reply STOP"],
+            ],
+          },
+        ],
+      },
+      {
+        heading: "What the form should look like",
+        blocks: [
+          {
+            kind: "code",
+            caption: "Two channels, two unticked boxes",
+            code: "Email   [ you@company.com     ]\nMobile  [ +45 12 34 56 78      ]  (optional)\n\n[ ] Email me product news and offers. Unsubscribe any time.\n[ ] Text me offers and reminders. Reply STOP to opt out.\n    Message frequency varies. Message and data rates may apply.\n\n[ Create account ]",
+          },
+          {
+            kind: "list",
+            items: [
+              "Both boxes load empty. A pre-ticked box is not consent (Recital 32, Planet49).",
+              "Each box names its channel and how to leave it.",
+              "Neither is a condition of creating the account.",
+              "The phone field being filled in is not consent to texts. Only the box is.",
+              "The second line under the SMS box is the kind of disclosure US carrier guidelines (CTIA) expect for text programmes.",
+            ],
+          },
+          {
+            kind: "p",
+            text: "If you also send different kinds of email, such as product updates and promotions, the same logic applies within the channel. You do not always need a box per topic at signup, but you do need a way for people to leave one kind without leaving all of them.",
+          },
+        ],
+      },
+      {
+        heading: "How to store per-channel consent",
+        blocks: [
+          {
+            kind: "p",
+            text: "The common mistake is a single `marketing_opt_in` boolean on the user. It cannot say which channel was agreed to, when, or on what wording, and it cannot record a withdrawal from one channel only. Model consent as one record per person, channel and purpose instead:",
+          },
+          {
+            kind: "table",
+            caption: "A per-channel consent record",
+            head: ["Field", "Example", "Why"],
+            rows: [
+              ["channel", "email | sms", "Consent is per channel"],
+              ["purpose", "marketing | product_updates", "Consent is per purpose (EDPB granularity)"],
+              ["status", "granted | withdrawn | refused", "Keep refusals and withdrawals, do not delete them"],
+              ["basis", "consent | soft_opt_in", "Which rule you are relying on"],
+              ["captured_at", "2026-11-29T10:14:03Z", "When, for Article 7(1) proof"],
+              ["source", "checkout form, signup form id", "Where"],
+              ["wording_version", "checkout-v3", "Points at the exact text shown, stored separately with its dates"],
+              ["method", "checkbox, double opt-in, keyword", "How the affirmative action happened"],
+              ["confirmed_at", "2026-11-29T10:16:41Z", "Double opt-in click or SMS confirmation reply"],
+              ["ip / user_agent", "203.0.113.7", "Corroborating detail"],
+              ["withdrawn_at", "null", "When they left, and through which channel"],
+            ],
+          },
+          {
+            kind: "code",
+            caption: "The same person, two channels, two states",
+            code: "[\n  { \"channel\": \"email\", \"purpose\": \"marketing\", \"status\": \"granted\",\n    \"basis\": \"consent\", \"method\": \"double_opt_in\",\n    \"captured_at\": \"2026-11-29T10:14:03Z\", \"confirmed_at\": \"2026-11-29T10:16:41Z\",\n    \"source\": \"form:pricing-page\", \"wording_version\": \"newsletter-v2\" },\n  { \"channel\": \"sms\", \"purpose\": \"marketing\", \"status\": \"withdrawn\",\n    \"basis\": \"consent\", \"method\": \"checkbox\",\n    \"captured_at\": \"2026-11-29T10:14:03Z\", \"withdrawn_at\": \"2027-01-08T19:02:10Z\",\n    \"source\": \"form:pricing-page\", \"wording_version\": \"sms-v1\" }\n]",
+          },
+          {
+            kind: "p",
+            text: "Append rather than overwrite. A history of changes is better evidence than a current state, and it answers \"were we allowed to send on 3 January?\" directly.",
+          },
+        ],
+      },
+      {
+        heading: "How the big platforms model it",
+        blocks: [
+          {
+            kind: "p",
+            text: "The platforms that handle both channels split them the same way. Shopify's Admin API, for example, gives a customer separate `emailMarketingConsent` and `smsMarketingConsent` objects, each with its own state, opt-in level (single or confirmed) and timestamp. Klaviyo's profile API separates email and SMS marketing subscriptions in the same way, each with its own consent status and timestamp.",
+          },
+          {
+            kind: "p",
+            text: "The pattern to copy is not any one vendor's field names but the shape: consent is a property of the channel, not of the person, and each channel carries its own status, time and method. If you move between tools, export each channel's consent separately and import it into the matching field, never into a single combined flag.",
+          },
+        ],
+      },
+      {
+        heading: "How day3 handles it",
+        blocks: [
+          {
+            kind: "p",
+            text: "day3 sends email only, so it holds the email half of this picture. Your SMS consent belongs in your SMS tool, and an SMS-only consent should never be imported as an email subscriber.",
+          },
+          {
+            kind: "p",
+            text: "For email, [signup forms](/features/signup-forms) use double opt-in by default and record the form, the signup and confirmation times, and the confirming IP. Topics split email by purpose: a topic can be opt-in or opt-out, and the unsubscribe page lets someone stop one topic without leaving everything. Unsubscribes are suppressed immediately and survive re-imports. Forms can collect a phone number as a custom field, but a phone field is not SMS consent; if you want texts, add your own SMS checkbox and record it in your SMS tool. See [the GDPR page](/gdpr) and [day3 for EU companies](/for/eu-companies).",
+          },
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Does ePrivacy require separate opt-in checkboxes for email and SMS?",
+        a: "Not in so many words. But ePrivacy relies on the GDPR's definition of consent, which must be specific and informed, and withdrawal must be easy. Agreeing to email is not agreeing to texts. A separate unticked box per channel is the clearest way to meet those rules and is what regulators' granularity guidance points to.",
+      },
+      {
+        q: "Does the GDPR cover SMS marketing?",
+        a: "Yes, together with the ePrivacy Directive, which defines electronic mail to include text messages. Marketing texts need consent or the soft opt-in, the same as marketing email, and the phone number is personal data under the GDPR.",
+      },
+      {
+        q: "How should I store consent for each channel?",
+        a: "As one record per person, channel and purpose, with status, basis, timestamp, source, wording version, method, confirmation time and withdrawal time. Append changes rather than overwriting, so you can show what the status was on any given date.",
+      },
+      {
+        q: "If someone replies STOP to a text, do I have to stop email too?",
+        a: "Not if they agreed to email separately. A STOP reply withdraws consent for texts. That is exactly why per-channel consent records matter: with a single flag you cannot honour one without wrongly ending the other.",
+      },
+      {
+        q: "What are the US rules for SMS marketing consent?",
+        a: "Marketing texts generally need prior express written consent under the TCPA, which cannot be a condition of purchase. Opt-out requests must be honoured by any reasonable means, and carriers expect clear disclosures and STOP handling. Email in the US is opt-out under CAN-SPAM, so the two channels need different records.",
+      },
+      {
+        q: "Is a phone number field on a form consent to receive texts?",
+        a: "No. Giving a phone number is not a clear affirmative action to receive marketing texts. You need a separate, unticked box that names texts, or another clear statement of consent.",
+      },
+    ],
+    related: [
+      "blog:gdpr-opt-in-vs-opt-out",
+      "blog:email-opt-in-laws-by-country",
+      "blog:soft-opt-in-gdpr-pecr",
+      "blog:gdpr-double-opt-in",
+      "page:/gdpr",
+      "for:eu-companies",
+      "feature:signup-forms",
+    ],
+  },
 ];
 
 export function getBlogPost(slug: string): BlogPost | undefined {
