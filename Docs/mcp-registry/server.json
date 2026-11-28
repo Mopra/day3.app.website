@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "app.day3/email",
+  "title": "Day3 Email",
+  "description": "Draft, test and send marketing and transactional email from your AI editor. Billed per send.",
+  "version": "1.0.0",
+  "websiteUrl": "https://day3.app/features/api",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://go.day3.app/api/mcp"
+    }
+  ]
+}
