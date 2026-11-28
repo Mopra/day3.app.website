@@ -617,25 +617,29 @@ export const blogPosts: BlogPost[] = [
   // -------------------------------------------------------------- 4. GDPR
   {
     slug: "gdpr-double-opt-in",
-    title: "Double opt-in and the GDPR: what you actually have to record",
+    title: "Is double opt-in required by GDPR? No, but here is why to use it",
     published: "2026-08-12",
-    updated: "2026-08-12",
-    readMinutes: 7,
+    updated: "2026-11-29",
+    readMinutes: 8,
     topic: "Compliance",
-    metaTitle: "Does the GDPR require double opt-in for email?",
+    metaTitle: "Is double opt-in required by GDPR? No, and why to use it",
     metaDescription:
-      "The GDPR never mentions double opt-in. It requires demonstrable consent. Here is the difference, what to record, and why double opt-in is still right.",
+      "No: the GDPR never mentions double opt-in. It requires consent you can prove, and double opt-in is the cheapest proof. What to record, Germany, and the SaaS case.",
     keywords: [
+      "is double opt in required by gdpr",
       "gdpr double opt-in",
+      "gdpr double opt in",
       "does gdpr require double opt in",
-      "gdpr email consent",
+      "is double opt in gdpr compliant",
+      "double opt-in gdpr requirement for saas",
+      "double opt-in legal requirements",
       "demonstrable consent gdpr",
-      "email marketing gdpr compliance",
       "consent record email list",
     ],
     summary:
-      "Double opt-in is not a GDPR requirement. Demonstrable consent is, and double opt-in is the most practical way to produce it. The distinction matters, because it tells you what you actually have to store.",
+      "No, double opt-in is not required by the GDPR. What the GDPR requires is consent you can demonstrate (Article 7(1)), and double opt-in is the most practical way to produce that proof. The distinction matters, because it tells you what you actually have to store.",
     keyTakeaways: [
+      "Short answer: no. Double opt-in is not a GDPR requirement, and single opt-in can be lawful. In Germany it is the practical standard because courts expect the sender to prove consent.",
       "The GDPR does not mention double opt-in anywhere. It requires that consent be freely given, specific, informed and unambiguous, and that you be able to demonstrate it (Articles 4(11) and 7(1)).",
       "Double opt-in is evidence, not compliance. It is the cheapest way to produce the evidence Article 7(1) asks for.",
       "What to record: what they agreed to, the exact wording shown, when, and from where.",
@@ -743,7 +747,32 @@ export const blogPosts: BlogPost[] = [
           },
           {
             kind: "p",
-            text: "Worth separating from all of this: consent is not the only lawful basis, and marketing to your own existing customers about similar products may be permissible on a different footing. That route comes from the ePrivacy Directive rather than the GDPR, it is implemented differently in each member state, and it is narrower than most people hope. Do not assume it covers you without checking.",
+            text: "Worth separating from all of this: consent is not the only lawful basis, and marketing to your own existing customers about similar products may be permissible on a different footing. That route comes from the ePrivacy Directive rather than the GDPR, it is implemented differently in each member state, and it is narrower than most people hope. Do not assume it covers you without checking. [The soft opt-in guide](/blog/soft-opt-in-gdpr-pecr) walks through its conditions.",
+          },
+        ],
+      },
+      {
+        heading: "Double opt-in for a SaaS signup",
+        blocks: [
+          {
+            kind: "p",
+            text: "A SaaS product usually has two lists that look alike and are not: people who signed up for the product, and people who signed up for the newsletter. They need different handling.",
+          },
+          {
+            kind: "list",
+            items: [
+              "**Product signups.** If your signup flow already verifies the email address, that verification can double as the confirmation step, as long as marketing consent was a separate, unticked box on the same form. Record the box, the wording and the verification time together.",
+              "**Paying customers.** Marketing to them about your own similar products may rest on the soft opt-in rather than consent, which needs no confirmation at all, only a refusal offered at checkout and in every email.",
+              "**Newsletter and waitlist forms on the website.** These are where double opt-in earns its keep. Nothing verifies the address otherwise, and these forms attract typos, bots and spam traps.",
+            ],
+          },
+          {
+            kind: "p",
+            text: "Where double opt-in is used, a few rules keep it clean. The confirmation email should do one thing: confirm. Put promotions in it and it is itself a marketing email sent before consent exists. Send it straight away, while the person is still looking for it. Send nothing else to the address until the link is clicked, and let unconfirmed signups expire rather than mailing them later.",
+          },
+          {
+            kind: "p",
+            text: "If part of your list is in Germany, treat double opt-in as required in practice: German courts put the burden of proving consent on the sender and accept double opt-in as the way to carry it. [Opt-in and opt-out email laws by country](/blog/email-opt-in-laws-by-country) has the other countries.",
           },
         ],
       },
@@ -765,7 +794,7 @@ export const blogPosts: BlogPost[] = [
         blocks: [
           {
             kind: "p",
-            text: "Double opt-in is on by default on every signup form, and you can turn it off per form for the cases where it makes sense, such as a form behind a login where the address is already verified. Confirmed signups store the consent timestamp and the originating IP address.",
+            text: "Double opt-in is on by default on every [signup form](/features/signup-forms), and you can turn it off per form for the cases where it makes sense, such as a form behind a login where the address is already verified. A pending signup gets the confirmation email and nothing else, and the link expires after 30 days. Confirmed signups store the form they came from, the signup and confirmation times, and the originating IP address. Keep a dated copy of your form wording alongside it.",
           },
           {
             kind: "p",
@@ -778,6 +807,22 @@ export const blogPosts: BlogPost[] = [
       {
         q: "Does the GDPR require double opt-in?",
         a: "No. The GDPR never mentions double opt-in. It requires that consent be freely given, specific, informed and unambiguous, and that you be able to demonstrate it. Double opt-in is the most practical way to produce that evidence, which is why it is treated as the standard, but it is not itself a legal requirement.",
+      },
+      {
+        q: "Is double opt-in GDPR compliant?",
+        a: "Yes. Double opt-in produces exactly what the GDPR asks for: a clear affirmative action by the person who controls the mailbox, with a timestamp you can show later. Compliance still depends on the rest of the form: no pre-ticked box, marketing separate from the terms, and clear wording about what they will receive.",
+      },
+      {
+        q: "Is single opt-in GDPR compliant?",
+        a: "It can be. An unticked, unbundled form the person submits themselves is an affirmative action. The weakness is proof: a single opt-in record cannot show that the person who typed the address owns the mailbox, which matters when someone complains.",
+      },
+      {
+        q: "Is double opt-in required for SaaS products?",
+        a: "Not by the GDPR. For product signups, an email verification step plus a separate unticked marketing box gives similar evidence. For newsletter and waitlist forms on your website, double opt-in is the sensible default, and in Germany it is the practical standard.",
+      },
+      {
+        q: "What are the legal requirements for a double opt-in confirmation email?",
+        a: "No law sets them out, but the safe practice is clear: send it immediately, keep it to the confirmation with no promotional content, send nothing else until the link is clicked, and record when the link was clicked. A confirmation email that carries advertising can itself count as marketing sent without consent.",
       },
       {
         q: "What do I need to record to prove email consent?",
@@ -802,11 +847,12 @@ export const blogPosts: BlogPost[] = [
     ],
     related: [
       "blog:gdpr-opt-in-vs-opt-out",
+      "blog:soft-opt-in-gdpr-pecr",
+      "blog:email-opt-in-laws-by-country",
       "page:/gdpr",
       "feature:signup-forms",
-      "blog:one-click-unsubscribe-rfc-8058",
+      "for:eu-companies",
       "page:/legal/dpa",
-      "page:/security",
     ],
   },
 
