@@ -454,23 +454,25 @@ export const blogPosts: BlogPost[] = [
   // ----------------------------------------------------------- 3. pricing
   {
     slug: "per-subscriber-vs-per-send-email-pricing",
-    title: "Per-subscriber vs per-send email pricing, worked out",
+    title: "Per-subscriber vs per-send email pricing: which is cheaper, worked out",
     published: "2026-08-12",
-    updated: "2026-08-12",
-    readMinutes: 7,
+    updated: "2026-11-29",
+    readMinutes: 8,
     topic: "Pricing",
-    metaTitle: "Per-subscriber vs per-send email pricing, compared",
+    metaTitle: "Per-subscriber vs per-send email pricing: which is cheaper?",
     metaDescription:
-      "One number decides which email pricing model is cheaper for you: monthly sends divided by subscribers. Here is the arithmetic, with the cases where each model wins.",
+      "Paying per email sent is cheaper if you email your list less than once a month on average; per subscriber wins for weekly or daily senders. The one division that decides it, with calculators.",
     keywords: [
-      "email marketing pricing comparison",
       "per subscriber vs per send pricing",
+      "is paying per email send better than paying per subscriber",
+      "pay per email sent",
+      "email marketing pricing comparison",
       "email pricing model",
       "cheapest email marketing pricing",
       "unlimited subscribers email tool",
     ],
     summary:
-      "Almost every email tool meters one of two things: how many people are on your list, or how many emails you send them. Which is cheaper is not a matter of opinion, and you can work it out with one division.",
+      "Paying per email sent is cheaper when you send fewer emails a month than you have subscribers, which is most product and SaaS lists. Paying per subscriber is cheaper when you email a small list weekly or daily. You can tell which one you are with one division: monthly sends over subscribers.",
     keyTakeaways: [
       "Divide your monthly sends by your subscriber count. Call it send intensity.",
       "Below roughly 1, meaning you do not email everyone every month, per-send pricing is cheaper and the gap grows as your list does.",
@@ -569,6 +571,29 @@ export const blogPosts: BlogPost[] = [
         ],
       },
       {
+        heading: "Check it against the tool you use now",
+        blocks: [
+          {
+            kind: "p",
+            text: "Intensity tells you which model should win. To see the actual numbers, run your list size and cadence through a calculator that reads each tool's published prices next to day3's. [All the pricing calculators](/pricing-calculators) are in one place, or go straight to the one you are comparing:",
+          },
+          {
+            kind: "list",
+            items: [
+              "[Mailchimp vs day3](/mailchimp-pricing-calculator): contact-priced plans with a monthly send cap.",
+              "[Kit vs day3](/kit-pricing-calculator): priced by subscribers.",
+              "[MailerLite vs day3](/mailerlite-pricing-calculator): priced by subscribers.",
+              "[beehiiv vs day3](/beehiiv-pricing-calculator): priced by subscribers.",
+              "[Resend vs day3](/resend-pricing-calculator): priced by emails sent, so this one compares two per-send ladders.",
+            ],
+          },
+          {
+            kind: "p",
+            text: "Each calculator shows where the other tool comes out cheaper, not only where day3 does. If you would rather start from a list size, [what a list costs on day3](/pricing/for) has pages for 1,000 to 250,000 subscribers at four sending cadences, for example [10,000 subscribers](/pricing/for/10000-subscribers).",
+          },
+        ],
+      },
+      {
         heading: "How day3 prices it",
         blocks: [
           {
@@ -583,6 +608,10 @@ export const blogPosts: BlogPost[] = [
       },
     ],
     faqs: [
+      {
+        q: "Is paying per email send better than paying per subscriber?",
+        a: "It is cheaper if you send fewer emails a month than you have subscribers, for example a monthly or occasional newsletter to a growing list, which describes most SaaS and product teams. Paying per subscriber is better for a small list you email weekly or daily. Divide monthly sends by subscribers: below about 1, pay per send; well above 1, pay per subscriber.",
+      },
       {
         q: "Is per-send or per-subscriber email pricing cheaper?",
         a: "It depends on your send intensity: monthly sends divided by subscriber count. Below about 1, meaning you do not email your whole list every month, per-send pricing is cheaper and the gap widens as the list grows. Above about 1, per-subscriber pricing can be cheaper.",
@@ -605,12 +634,13 @@ export const blogPosts: BlogPost[] = [
       },
     ],
     related: [
-      "page:/how-it-works",
       "page:/pricing",
+      "page:/pricing/for",
+      "page:/pricing-calculators",
+      "page:/mailchimp-pricing-calculator",
+      "page:/kit-pricing-calculator",
       "compare:mailchimp-alternative",
-      "compare:kit-alternative",
-      "for:startups",
-      "feature:audiences",
+      "page:/how-it-works",
     ],
   },
 
