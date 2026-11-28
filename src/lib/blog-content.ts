@@ -1171,35 +1171,86 @@ export const blogPosts: BlogPost[] = [
   */
   {
     slug: "gdpr-opt-in-vs-opt-out",
-    title: "Opt-in, opt-out and the GDPR: which one email marketing actually needs",
+    title: "GDPR opt-in vs opt-out for email: the rules, with examples",
     published: "2026-09-09",
-    updated: "2026-09-09",
-    readMinutes: 8,
+    updated: "2026-11-29",
+    readMinutes: 11,
     topic: "Compliance",
-    metaTitle: "Opt-in vs opt-out under the GDPR: what email needs",
+    metaTitle: "GDPR opt-in vs opt-out for email: rules, examples, soft opt-in",
     metaDescription:
-      "Opt-out is not consent under the GDPR, and two separate laws govern marketing email. What single opt-in does and does not satisfy, plus where Germany differs.",
+      "Under the GDPR, marketing email is opt-in: the person ticks an unticked box or submits a signup form. Opt-out only works for the soft opt-in to existing customers. Examples, a table and FAQ.",
     keywords: [
       "gdpr opt in or opt out",
-      "opt in vs opt out gdpr",
+      "gdpr opt in vs opt out",
+      "opt in vs opt out",
+      "gdpr opt in email",
+      "gdpr opt out examples",
+      "gdpr opt in examples",
+      "gdpr unsubscribe rules",
+      "soft opt in gdpr",
+      "soft opt in vs hard opt in",
       "single opt in gdpr",
       "gdpr newsletter opt in",
-      "double opt in germany",
-      "soft opt in existing customers",
+      "email marketing law opt-in",
       "eprivacy article 13 consent",
     ],
     summary:
-      "Marketing email in the EU is governed by two laws at once: the GDPR sets what consent has to look like, and the ePrivacy Directive sets when you need it. Opt-out fails the first. Single opt-in can satisfy both on paper, and still leave you unable to prove it.",
+      "Marketing email to people in the EU is opt-in: before you send, the person has to do something that says yes, like ticking an unticked box or submitting a newsletter form. Opt-out, meaning pre-ticked boxes, small print or silence, is not consent under the GDPR. The one place opt-out works is the soft opt-in for your own existing customers.",
     keyTakeaways: [
-      "Opt-out is not consent. Recital 32 of the GDPR rules out silence, pre-ticked boxes and inactivity explicitly.",
-      "Two laws apply, not one. The GDPR defines consent (Article 4(11)); the ePrivacy Directive Article 13 decides when marketing email needs it.",
-      "The soft opt-in in Article 13(2) is the one narrow exception: existing customers, similar products, an opt-out offered every time.",
-      "Single opt-in can be lawful consent. It is just weak evidence of it, which is a separate problem from legality.",
+      "The answer: opt-in. Marketing email in the EU needs prior consent (ePrivacy Directive Article 13(1)), and consent needs a clear affirmative action (GDPR Article 4(11)).",
+      "Opt-out is not consent. Recital 32 of the GDPR names silence, pre-ticked boxes and inactivity as things that do not count.",
+      "The one exception is the soft opt-in (ePrivacy Article 13(2)): your own customers, your own similar products, a way to object at signup and in every email.",
+      "Every marketing email still needs a working opt-out. Withdrawing consent has to be as easy as giving it (Article 7(3)), and the right to object to direct marketing is absolute (Article 21(3)).",
+      "Single opt-in can be lawful consent. It is weak evidence of it, which is a separate problem. Double opt-in is not required by the GDPR.",
       "Germany is the strictest common case. Courts there put the burden of proof on the sender, and double opt-in is the accepted way to carry it.",
-      "ePrivacy is a directive, so it is implemented country by country. The GDPR is a regulation and applies directly.",
       "This is a description of the rules, not legal advice. Get advice for your own situation.",
     ],
     sections: [
+      {
+        heading: "The short answer: opt-in, with one exception",
+        blocks: [
+          {
+            kind: "p",
+            text: "If you send marketing email to people in the EU, the default is opt-in. The person has to take an action that means yes before the first marketing email goes out, and you have to be able to show later that they did. An opt-out model, where you add people and let them leave, does not meet that bar.",
+          },
+          {
+            kind: "p",
+            text: "The exception is narrow. Where someone bought from you, you can email them about your own similar products without asking first, as long as you offered a way to say no when you took their address and in every email since. That is the soft opt-in, and [it has its own guide](/blog/soft-opt-in-gdpr-pecr).",
+          },
+          {
+            kind: "table",
+            caption: "The three models side by side",
+            head: ["Model", "What it means", "OK for EU marketing email?"],
+            rows: [
+              [
+                "Opt-in (hard opt-in)",
+                "The person actively says yes first: ticks an unticked box, or submits a form that is clearly a newsletter signup",
+                "Yes. This is the default the law expects",
+              ],
+              [
+                "Double opt-in",
+                "Opt-in, then a confirmation email with a link they click before anything else is sent",
+                "Yes. Not required by the GDPR, but the strongest evidence of consent",
+              ],
+              [
+                "Soft opt-in",
+                "Existing customer, your own similar products, a chance to refuse at signup and in every email",
+                "Yes, within those limits. An ePrivacy exception, not a GDPR one",
+              ],
+              [
+                "Opt-out",
+                "You add people unless they object: pre-ticked boxes, small print, silence",
+                "No. Recital 32 rules it out as consent",
+              ],
+            ],
+          },
+          {
+            kind: "note",
+            title: "Not legal advice",
+            text: "This is a plain-language description of what the rules say and how it maps onto a signup form. Your obligations depend on where you and your subscribers are, what you send, and how you got the addresses. Ask a lawyer about your specific case.",
+          },
+        ],
+      },
       {
         heading: "Why two laws govern one email",
         blocks: [
@@ -1213,12 +1264,11 @@ export const blogPosts: BlogPost[] = [
           },
           {
             kind: "p",
-            text: "The practical consequence is that a lawful basis you might reach for elsewhere in the GDPR does not automatically release you from Article 13. Legitimate interest under Article 6(1)(f) is a real basis for plenty of processing, but it does not substitute for the consent Article 13 asks for before you send marketing email to someone who never asked for it. Whether it ever can is genuinely contested and varies by member state; treat anyone who states it flatly either way with suspicion.",
+            text: "The practical consequence is that a lawful basis you might reach for elsewhere in the GDPR does not automatically release you from Article 13. Legitimate interest under Article 6(1)(f) is a real basis for plenty of processing, but it does not substitute for the consent Article 13 asks for before you send marketing email to someone who never asked for it. How much room this leaves, particularly for business addresses, varies by member state; treat anyone who states it flatly either way with suspicion.",
           },
           {
-            kind: "note",
-            title: "Not legal advice",
-            text: "This is a plain-language description of what the rules say and how it maps onto a signup form. Your obligations depend on where you and your subscribers are, what you send, and how you got the addresses. Ask a lawyer about your specific case.",
+            kind: "p",
+            text: "Because ePrivacy is a directive, each country wrote its own version of it. That is why the same email can be fine in one member state and actionable in another. [Opt-in and opt-out email laws by country](/blog/email-opt-in-laws-by-country) puts the EU, UK, US, Canada and Australia in one table.",
           },
         ],
       },
@@ -1231,70 +1281,151 @@ export const blogPosts: BlogPost[] = [
           },
           {
             kind: "p",
-            text: "This is why an opt-out model fails. A checkbox already ticked when the page loads, a line of small print saying you will be added unless you object, an unticked box that adds you anyway: none of these produce an affirmative action, so none of them produce consent. The Court of Justice settled the pre-ticked case directly in Planet49 (C-673/17).",
+            text: "This is why an opt-out model fails. A checkbox already ticked when the page loads, a line of small print saying you will be added unless you object, an unticked box that adds you anyway: none of these produce an affirmative action, so none of them produce consent. The Court of Justice settled the pre-ticked case directly in Planet49 (C-673/17, 2019).",
           },
           {
             kind: "p",
-            text: "The same recital rules out bundling. Consent has to be specific, so a single box covering account terms and marketing at once does not give you consent to market. Separate the two and you have a defensible record; combine them and you have neither.",
+            text: "The same logic rules out bundling. Consent has to be specific, and Article 7(4) asks whether a service was made conditional on consent it does not need. A single box covering account terms and marketing at once does not give you consent to market. Separate the two and you have a defensible record; combine them and you have neither.",
+          },
+        ],
+      },
+      {
+        heading: "Signup form examples: compliant and not",
+        blocks: [
+          {
+            kind: "p",
+            text: "Here are seven forms you will recognise, with the verdict for marketing email to people in the EU. The wording is illustrative; what matters is the mechanism.",
+          },
+          {
+            kind: "code",
+            caption: "1. Compliant: a dedicated newsletter form",
+            code: "Get the monthly changelog\nOne email a month about what we shipped. Unsubscribe any time.\n\n[ you@company.com        ]  [ Subscribe ]",
+          },
+          {
+            kind: "p",
+            text: "No checkbox needed. The form does one thing, says what it is next to the button, and the person submits it. Submitting is the affirmative action.",
+          },
+          {
+            kind: "code",
+            caption: "2. Compliant: an unticked box at signup or checkout",
+            code: "[ ] Email me product news and offers. You can unsubscribe in any email.\n\n[ Create account ]",
+          },
+          {
+            kind: "p",
+            text: "The box loads empty and is separate from the terms. The account works whether or not they tick it.",
+          },
+          {
+            kind: "code",
+            caption: "3. Compliant soft opt-in: an existing customer offered a way to refuse",
+            code: "We'll email you about features and plans related to your subscription.\n[ ] No thanks, don't send me these\n\n[ Pay and continue ]",
+          },
+          {
+            kind: "p",
+            text: "This works only because it is a purchase, the emails are about your own similar products, and the refusal is offered right there. Use the same form for a newsletter signup and it fails, because there was no sale.",
+          },
+          {
+            kind: "code",
+            caption: "4. Not compliant: a pre-ticked box",
+            code: "[x] Yes, send me offers and news\n\n[ Create account ]",
+          },
+          {
+            kind: "p",
+            text: "Ruled out by Recital 32 and by Planet49. Unticking a box is not the person saying yes.",
+          },
+          {
+            kind: "code",
+            caption: "5. Not compliant: marketing bundled into the terms",
+            code: "By creating an account you agree to our Terms of Service and\nto receive marketing emails from us.\n\n[ Create account ]",
+          },
+          {
+            kind: "p",
+            text: "Not specific, and not freely given, because the only way to use the product is to accept the marketing. The terms part is fine; the marketing clause gives you nothing.",
+          },
+          {
+            kind: "code",
+            caption: "6. Not compliant: consent by silence",
+            code: "We may send you occasional updates. If you'd rather not hear\nfrom us, email privacy@company.com.",
+          },
+          {
+            kind: "p",
+            text: "Inactivity is named in Recital 32 as insufficient. This is opt-out in its purest form.",
+          },
+          {
+            kind: "code",
+            caption: "7. Risky: marketing as the price of a download",
+            code: "Enter your email to download the 2026 benchmark report.\nYou'll also join our weekly newsletter.\n\n[ you@company.com        ]  [ Download ]",
+          },
+          {
+            kind: "p",
+            text: "Regulators read Article 7(4) as questioning consent that is the condition for something else. Some accept a fair exchange; many do not, and the EDPB's consent guidelines (05/2020) lean against it. The safe version adds an unticked box for the newsletter and sends the report either way.",
           },
           {
             kind: "table",
-            caption: "What a signup pattern actually gets you",
-            head: ["Pattern", "Valid consent?"],
+            caption: "The seven examples at a glance",
+            head: ["Example", "Verdict", "Why"],
             rows: [
-              [
-                "Unticked box the person ticks themselves",
-                "Yes. This is the affirmative action Article 4(11) describes",
-              ],
-              [
-                "Pre-ticked marketing box",
-                "No. Recital 32 and Planet49 (C-673/17) both rule it out",
-              ],
-              [
-                "No box, small print saying you may object later",
-                "No. Inactivity is named in Recital 32 as insufficient",
-              ],
-              [
-                "One box covering terms and marketing together",
-                "No. Consent must be specific, so bundling defeats it",
-              ],
-              [
-                "Existing customer, similar product, opt-out in every send",
-                "Consent not required. This is the ePrivacy Article 13(2) soft opt-in",
-              ],
+              ["Dedicated newsletter form", "Compliant", "Submitting is the affirmative action, and the purpose is stated"],
+              ["Unticked box at signup", "Compliant", "Active choice, separate from the terms"],
+              ["Customer with a refusal box", "Compliant soft opt-in", "Sale, similar products, refusal offered at collection"],
+              ["Pre-ticked box", "Not compliant", "Recital 32 and Planet49 (C-673/17)"],
+              ["Bundled into terms", "Not compliant", "Not specific, not freely given (Article 7(4))"],
+              ["Consent by silence", "Not compliant", "Inactivity is not consent (Recital 32)"],
+              ["Newsletter as the price of a download", "Risky", "Conditional consent, contested under Article 7(4)"],
             ],
           },
         ],
       },
       {
-        heading: "The soft opt-in, and its real limits",
+        heading: "Opt-out still matters: examples of doing it right",
         blocks: [
           {
             kind: "p",
-            text: "Article 13(2) of the ePrivacy Directive carves out one exception. Where you obtained the address in the context of a sale, you may market your own similar products and services to that customer without fresh consent, provided you gave them a clear chance to object when you collected it and in every message since.",
+            text: "Opt-out is not a way to get consent, but every marketing email needs one anyway. Article 7(3) says withdrawing consent must be as easy as giving it. Article 21(2) and (3) give people an absolute right to object to direct marketing, and once they do, the processing for marketing stops. The soft opt-in only survives if a refusal is offered in every message.",
           },
           {
             kind: "p",
-            text: "Every clause in that sentence does work, and the exception is narrower than most people using it assume:",
+            text: "The GDPR sets no fixed number of days to act on an unsubscribe; it expects you to stop without undue delay. In practice, Gmail and Yahoo require bulk senders to honour unsubscribes within two days, and US law sets a ten business day ceiling. Aim for immediately. These are good opt-out mechanisms:",
           },
           {
             kind: "list",
             items: [
-              "\"In the context of a sale\" means a customer, or at minimum someone who began a purchase. A newsletter signup is not a sale, and neither is a free trial in most readings.",
-              "\"Similar products\" means adjacent to what they bought, not everything you sell. A new product line in a different category is a stretch.",
-              "\"Own\" excludes marketing on behalf of anyone else. You cannot lend the exception to a partner.",
-              "The opt-out has to be offered at collection and in every single message, which in email means the unsubscribe mechanics you would need anyway.",
-              "It is an ePrivacy exception, not a GDPR one. You still need a lawful basis, a retention position, and the ability to honour the rest of the regulation.",
+              "An unsubscribe link in every footer that works in one click, with no login and no \"are you sure\" maze.",
+              "A one-click `List-Unsubscribe` header (RFC 8058), so the mailbox's own unsubscribe button works. [How it works](/blog/one-click-unsubscribe-rfc-8058).",
+              "A preference page that offers \"only stop product news\" next to \"stop everything\", without hiding the second option.",
+              "A refusal box at checkout, for customers you will email under the soft opt-in.",
+              "A reply of \"unsubscribe\" or \"stop\" honoured by a person, if your mail is sent from a monitored address.",
             ],
           },
           {
             kind: "p",
-            text: "Because ePrivacy is a directive rather than a regulation, each member state implemented it in its own law, and the soft opt-in is one of the places they diverge. Some restrict it to natural persons, others extend the logic to B2B differently. If you are relying on it across the EU, it is worth knowing which implementations you are relying on.",
+            text: "And the ones that fail: an unsubscribe link that requires a login, a form that asks for a reason before it will act, a page that only offers \"less email\", or an unsubscribe that takes effect \"within 30 days\".",
           },
         ],
       },
       {
-        heading: "Single opt-in: lawful, and hard to prove",
+        heading: "The soft opt-in, briefly",
+        blocks: [
+          {
+            kind: "p",
+            text: "Article 13(2) of the ePrivacy Directive lets you market your own similar products to a customer whose address you got in the context of a sale, without fresh consent, provided you gave them a clear and free way to object when you collected it and in every message since. In UK usage, this is the soft opt-in and the regular kind is the hard opt-in.",
+          },
+          {
+            kind: "list",
+            items: [
+              "\"In the context of a sale\" means a customer. A newsletter signup is not a sale, and a free trial is a stretch in most readings.",
+              "\"Similar products\" means adjacent to what they bought, not everything you sell.",
+              "\"Own\" excludes marketing on behalf of anyone else. You cannot lend it to a partner.",
+              "The refusal has to be offered at collection. If you did not offer it then, you cannot rely on the soft opt-in later.",
+            ],
+          },
+          {
+            kind: "p",
+            text: "Every clause has a catch, and member states implemented it differently. [Soft opt-in under GDPR and PECR](/blog/soft-opt-in-gdpr-pecr) walks through each condition with examples, including the UK version, which is a little wider.",
+          },
+        ],
+      },
+      {
+        heading: "Single opt-in vs double opt-in",
         blocks: [
           {
             kind: "p",
@@ -1302,11 +1433,11 @@ export const blogPosts: BlogPost[] = [
           },
           {
             kind: "p",
-            text: "The problem arrives with Article 7(1), which requires that you be able to demonstrate consent. A single opt-in record shows that somebody using some browser submitted this address. It does not show that the person who submitted it controls the mailbox, and that gap is exactly what a complaint puts pressure on. [What you actually have to record](/blog/gdpr-double-opt-in) covers the fields that close it.",
+            text: "The problem arrives with Article 7(1), which requires that you be able to demonstrate consent. A single opt-in record shows that somebody using some browser submitted this address. It does not show that the person who submitted it controls the mailbox, and that gap is exactly what a complaint puts pressure on.",
           },
           {
             kind: "p",
-            text: "So the honest framing is that single opt-in is a legality question you probably pass and an evidence question you probably fail. Double opt-in is not a stricter reading of the law; it is the cheapest way to make the evidence question go away, and it removes the typos, malicious signups and spam traps that damage your sending reputation regardless of which law applies.",
+            text: "So single opt-in is a legality question you probably pass and an evidence question you probably fail. Double opt-in is not a stricter reading of the law; it is the cheapest way to make the evidence question go away, and it removes the typos, malicious signups and spam traps that damage your sending reputation regardless of which law applies. [Is double opt-in required by GDPR?](/blog/gdpr-double-opt-in) covers what to record either way.",
           },
         ],
       },
@@ -1344,9 +1475,10 @@ export const blogPosts: BlogPost[] = [
             items: [
               "Never pre-tick. If there is a marketing checkbox, it loads empty.",
               "Keep marketing separate from terms. One box, one purpose.",
-              "Say what they are subscribing to, in words next to the button, and store that wording rather than a version number that will outlive its meaning.",
+              "Say what they are subscribing to, in words next to the button, and keep a copy of that wording with the date it went live.",
+              "If you also collect a phone number for texts, give SMS its own box. [Email and SMS consent](/blog/email-sms-consent-separate-checkboxes) explains why.",
               "Confirm the address before you send anything else to it, so your record covers the mailbox owner and not just the browser.",
-              "Store the timestamp, the wording shown, and the source. These are what Article 7(1) turns into a question later.",
+              "Store the timestamp, the source, and the confirmation. These are what Article 7(1) turns into a question later.",
               "Put withdrawal in every message. Article 7(3) requires it to be as easy as giving consent, which is a direct argument for one-click unsubscribe.",
               "Keep the consent record after an unsubscribe. Deleting it destroys your evidence that the earlier sending was lawful.",
             ],
@@ -1362,39 +1494,59 @@ export const blogPosts: BlogPost[] = [
         blocks: [
           {
             kind: "p",
-            text: "day3's signup forms are double opt-in by default, and the confirmation is not optional plumbing you can switch off to grow a list faster. The consent record stores the timestamp, the exact wording shown at signup, and the source, which are the three fields an Article 7(1) question comes down to.",
+            text: "day3's [signup forms](/features/signup-forms) are double opt-in by default. A pending signup gets the confirmation email and nothing else until the link is clicked. The subscriber record keeps the form it came from, when they signed up, when they confirmed, and the IP address they confirmed from. Keep a dated copy of your form wording alongside it; that part is yours.",
           },
           {
             kind: "p",
-            text: "Unsubscribing is one click and honours RFC 8058, so the mailbox provider's own unsubscribe button works rather than routing someone through a preferences page designed to talk them out of it. Withdrawal lands in suppression, not deletion, so the address stops receiving mail while the record of what it once agreed to stays intact.",
+            text: "Unsubscribing is one click and honours RFC 8058, so the mailbox provider's own unsubscribe button works. Topics let people leave one kind of email, such as promotions, without leaving everything. Withdrawal lands in suppression, not deletion, so the address stops receiving mail and a later import cannot add it back. day3 is EU-hosted, and [the GDPR page](/gdpr) lists the sub-processors and the DPA.",
           },
         ],
       },
     ],
     faqs: [
       {
-        q: "Does the GDPR allow opt-out for email marketing?",
-        a: "No. Recital 32 explicitly rules out silence, pre-ticked boxes and inactivity, so an opt-out model does not produce the clear affirmative action Article 4(11) requires. Separately, Article 13 of the ePrivacy Directive requires prior consent for unsolicited marketing email in the first place.",
+        q: "Does the GDPR require opt-in or opt-out for email marketing?",
+        a: "Opt-in. Article 13(1) of the ePrivacy Directive requires prior consent for marketing email, and GDPR Article 4(11) requires that consent to be a clear affirmative action. Opt-out models such as pre-ticked boxes or small print do not qualify. The one exception is the soft opt-in for your own existing customers.",
+      },
+      {
+        q: "Is opt-out ever allowed under the GDPR?",
+        a: "Not as a way to get consent: Recital 32 rules out silence, pre-ticked boxes and inactivity. Opt-out is allowed under the ePrivacy soft opt-in, where an existing customer is emailed about your own similar products and was offered a way to refuse at signup and in every message.",
+      },
+      {
+        q: "What are examples of GDPR-compliant opt-in?",
+        a: "A dedicated newsletter form that says what the person will get next to the button, or an unticked checkbox at signup or checkout that is separate from the terms. Double opt-in, where the person also clicks a link in a confirmation email, is the strongest version.",
+      },
+      {
+        q: "What are examples of GDPR opt-out mechanisms?",
+        a: "An unsubscribe link in every email that works in one click, a one-click List-Unsubscribe header so the mailbox's own button works, a preference page offering per-topic and full unsubscribe, and a refusal box at checkout for soft opt-in customers.",
+      },
+      {
+        q: "What is the difference between soft opt-in and hard opt-in?",
+        a: "Hard opt-in is ordinary consent: the person actively agreed to receive marketing. Soft opt-in is the ePrivacy Article 13(2) exception (regulation 22(3) of PECR in the UK): existing customers can be emailed about your own similar products without consent, as long as they could refuse at collection and in every message.",
+      },
+      {
+        q: "Is double opt-in required by the GDPR?",
+        a: "No. The GDPR never mentions double opt-in. It requires consent you can demonstrate (Article 7(1)), and double opt-in is the most practical way to produce that evidence. In Germany it is the practical standard because courts expect the sender to prove consent.",
       },
       {
         q: "Is single opt-in legal under the GDPR?",
         a: "It can be. An unticked, unbundled form that someone submits themselves is an affirmative action. The difficulty is Article 7(1), which requires you to be able to demonstrate consent, and a single opt-in record cannot show that the person who typed the address controls the mailbox.",
       },
       {
+        q: "What are the GDPR rules for unsubscribing?",
+        a: "Withdrawing consent must be as easy as giving it (Article 7(3)), and people have an absolute right to object to direct marketing (Article 21(2) and (3)). Every marketing email needs a working opt-out, and you must stop without undue delay. Gmail and Yahoo require bulk senders to honour unsubscribes within two days.",
+      },
+      {
+        q: "Do I need separate opt-in checkboxes for email and SMS?",
+        a: "The law does not say \"one box per channel\" in so many words, but consent must be specific and informed, and people must be able to withdraw it. A separate unticked box per channel is the clearest way to meet that and lets someone leave texts without leaving email.",
+      },
+      {
         q: "Is double opt-in legally required in Germany?",
         a: "No statute names it, but German courts place the burden of proving consent on the sender and accept double opt-in as the way to discharge it, with the Federal Court of Justice addressing the mechanism in I ZR 164/09 (2011). Because section 7 UWG lets competitors and consumer associations bring claims, the practical standard is stricter than the directive's baseline.",
       },
       {
-        q: "Can I email existing customers without consent?",
-        a: "Sometimes, under the ePrivacy Article 13(2) soft opt-in: your own similar products, to someone whose address you got in the context of a sale, with a clear chance to object at collection and in every message. Each of those conditions is narrow, and member states implemented the exception differently.",
-      },
-      {
         q: "Can legitimate interest replace consent for marketing email?",
-        a: "Not straightforwardly. Legitimate interest under Article 6(1)(f) is a GDPR lawful basis, but the consent requirement for unsolicited marketing email comes from Article 13 of the ePrivacy Directive, which the GDPR does not displace. How much room this leaves, particularly for B2B, is contested and varies by member state.",
-      },
-      {
-        q: "Is RGPD a different law from the GDPR?",
-        a: "No. RGPD is the same regulation under its French, Spanish and Portuguese name. Differences between countries come from their national implementations of the ePrivacy Directive, not from the GDPR, which applies directly across the EU.",
+        a: "Not straightforwardly. Legitimate interest under Article 6(1)(f) is a GDPR lawful basis, but the consent requirement for unsolicited marketing email comes from Article 13 of the ePrivacy Directive, which the GDPR does not displace. How much room this leaves, particularly for B2B, varies by member state.",
       },
       {
         q: "Should I delete the consent record when someone unsubscribes?",
@@ -1402,12 +1554,14 @@ export const blogPosts: BlogPost[] = [
       },
     ],
     related: [
+      "blog:soft-opt-in-gdpr-pecr",
       "blog:gdpr-double-opt-in",
+      "blog:email-opt-in-laws-by-country",
+      "blog:email-sms-consent-separate-checkboxes",
       "page:/gdpr",
       "feature:signup-forms",
+      "for:eu-companies",
       "blog:one-click-unsubscribe-rfc-8058",
-      "page:/legal/dpa",
-      "page:/security",
     ],
   },
   // ------------------------------------------------- 8. why mail lands in spam
