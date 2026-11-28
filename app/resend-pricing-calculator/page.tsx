@@ -9,13 +9,26 @@ import { SiteHeader } from "@/components/marketing/site-header";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { RelatedLinks } from "@/components/marketing/related-links";
 import { ResendCalculator } from "@/components/marketing/resend-calculator";
-import { JsonLd, breadcrumbSchema, faqSchema } from "@/components/seo/json-ld";
+import {
+  CalculatorHero,
+  CalculatorJsonLd,
+  CostByListSize,
+  HowToolPricingWorks,
+} from "@/components/marketing/calculator-sections";
 import { buildMetadata } from "@/lib/seo";
-import { siteConfig } from "@/lib/site";
+import { pricingTiers, siteConfig } from "@/lib/site";
+import {
+  day3PriceText,
+  getCalculatorPage,
+  perSendFaq,
+} from "@/lib/calculator-pages";
 import {
   compare,
   formatCount,
   formatUsd,
+  resendMarketingPlans,
+  resendSendingCost,
+  resendSendingPlans,
   RESEND_FREE_DAILY_CAP,
   RESEND_PRICING_SOURCE_URL,
   RESEND_PRICING_URL,
@@ -23,24 +36,37 @@ import {
   workedScenarios,
 } from "@/lib/resend-comparison";
 
+const calc = getCalculatorPage("resend");
+const V = RESEND_VERIFIED_ON;
+
 export const metadata: Metadata = buildMetadata({
-  title: "Resend vs day3 pricing calculator",
-  description:
-    "Move three sliders and see which is cheaper. Resend bills transactional by send and marketing by contact; day3 bills every email the same way. Both price lists, side by side.",
-  path: "/resend-pricing-calculator",
-  ogEyebrow: "Pricing calculator",
-  ogTitle: "Resend or day3? Move the slider.",
-  keywords: [
-    "resend pricing calculator",
-    "resend vs day3 pricing",
-    "resend alternative pricing",
-    "resend broadcasts cost",
-    "email pricing comparison calculator",
-    "cheaper than resend",
-  ],
+  title: calc.metaTitle,
+  description: calc.metaDescription,
+  path: calc.path,
+  ogEyebrow: "Resend pricing calculator",
+  ogTitle: "What Resend costs: transactional plus marketing",
+  keywords: calc.keywords,
 });
 
+// Read live off the snapshot, so the copy can never disagree with the table.
+const freeSending = resendSendingPlans[0];
+const proSending = resendSendingPlans[1];
+const freeMarketing = resendMarketingPlans[0];
+const proMarketing = resendMarketingPlans[1];
+const topMarketing = resendMarketingPlans[resendMarketingPlans.length - 1];
+const usd = (n: number | null) => (n === null ? "custom" : formatUsd(n));
+const sending100k = resendSendingCost(100_000);
+
 const faqs = [
+  {
+    q: "How much does Resend cost?",
+    a: `On ${V}, Resend's published prices had two halves. Transactional email: Free for ${formatCount(freeSending.includedEmails)} emails a month (capped at ${RESEND_FREE_DAILY_CAP} a day), then ${proSending.name} from ${formatUsd(proSending.priceUsd)}/mo for ${formatCount(proSending.includedEmails)}. Marketing email: Free for ${formatCount(freeMarketing.contacts)} contacts, then ${proMarketing.name} from ${formatUsd(proMarketing.priceUsd)}/mo for ${formatCount(proMarketing.contacts)} contacts, with unlimited broadcasts. A team doing both pays both.`,
+  },
+  {
+    q: "How much does Resend cost for 100,000 emails a month?",
+    a: `${usd(sending100k.priceUsd)}/mo on Resend's transactional side (${sending100k.label}, checked ${V}). That covers API sends only; broadcasts to a marketing list are a separate plan priced by contacts. On day3, 100,000 emails of any kind are ${day3PriceText(100_000)}/mo.`,
+  },
+  perSendFaq(calc),
   {
     q: "Is day3 cheaper than Resend?",
     a: "It depends on the mix. Resend is cheaper at the very bottom, because its free plan covers 3,000 transactional emails and 1,000 contacts and day3's free tier only sends to your own team. It's also cheaper if you mail a small list almost every day, because Resend's marketing plan charges by contact and not by send. Everywhere in between, day3 is cheaper, usually several times over, because marketing and transactional come out of one allowance instead of two subscriptions.",
@@ -93,33 +119,16 @@ export default function ResendPricingCalculatorPage() {
 
   return (
     <>
-      <JsonLd data={faqSchema(faqs)} />
-      <JsonLd
-        data={breadcrumbSchema([
-          { name: "Home", path: "/" },
-          { name: "Resend pricing calculator", path: "/resend-pricing-calculator" },
-        ])}
-      />
+      <CalculatorJsonLd page={calc} faqs={faqs} />
 
       <SiteHeader />
 
       <main id="main">
-        <section className="border-b border-border bg-oat/30">
-          <Container className="py-16 text-center sm:py-20">
-            <p className="text-sm font-medium uppercase tracking-wider text-caramel">
-              Pricing calculator
-            </p>
-            <h1 className="mx-auto mt-3 max-w-3xl font-display text-4xl leading-tight text-foreground sm:text-5xl">
-              Resend or day3? Move the sliders.
-            </h1>
-            <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-              Resend bills transactional by the send and marketing by the
-              contact, so a team doing both pays two subscriptions. day3 bills
-              every email the same way, out of one. Here is what that actually
-              costs.
-            </p>
-          </Container>
-        </section>
+        <CalculatorHero
+          page={calc}
+          note={`Transactional email is a second Resend plan: ${formatCount(proSending.includedEmails)} a month is ${formatUsd(proSending.priceUsd)}/mo on ${proSending.name}.`}
+          lede="Resend bills transactional by the send and marketing by the contact, so a team doing both pays two subscriptions. Paying per send puts every email on one allowance. Move the sliders to see what your mix costs both ways."
+        />
 
         <section>
           <Container className="py-12 sm:py-16">
@@ -146,10 +155,38 @@ export default function ResendPricingCalculatorPage() {
           </Container>
         </section>
 
-        <section className="border-t border-border">
+        <CostByListSize
+          page={calc}
+          className="bg-oat/30"
+          caption={`Resend's marketing plan only, which includes unlimited broadcasts; any transactional email is a second plan on top. Above ${formatCount(topMarketing.contacts)} contacts Resend prices through sales.`}
+        />
+
+        <HowToolPricingWorks
+          page={calc}
+          items={[
+            {
+              title: "Two products, two bills.",
+              body: "Resend sells transactional email (the /emails API) and marketing email (broadcasts) separately. Broadcasts don't draw down the transactional allowance, so a team that does both pays two subscriptions.",
+            },
+            {
+              title: "Transactional is billed by emails sent.",
+              body: `Free covers ${formatCount(freeSending.includedEmails)} emails a month, capped at ${RESEND_FREE_DAILY_CAP} a day. ${proSending.name} starts at ${formatUsd(proSending.priceUsd)}/mo for ${formatCount(proSending.includedEmails)}, and Scale plans go up from there. Past the included volume, pay-as-you-go overage is charged per 1,000 emails, ${formatUsd(proSending.overagePer1k ?? 0)} on ${proSending.name}.`,
+            },
+            {
+              title: "Marketing is billed by contacts stored.",
+              body: `Free holds ${formatCount(freeMarketing.contacts)} contacts. ${proMarketing.name} starts at ${formatUsd(proMarketing.priceUsd)}/mo for ${formatCount(proMarketing.contacts)} contacts and is published up to ${formatCount(topMarketing.contacts)}. Sends inside a tier are unlimited, so the bill follows the list, not how often you mail it.`,
+            },
+            {
+              title: "Add-ons are extra.",
+              body: "Dedicated IPs, extra domains and SSO are priced on top of the base plans, and none of them are counted here.",
+            },
+          ]}
+        />
+
+        <section className="border-t border-border bg-oat/30">
           <Container className="py-16 sm:py-20">
             <h2 className="text-center font-display text-3xl text-foreground sm:text-4xl">
-              Why the two bills look so different
+              Resend vs pay-per-send: why the bills differ
             </h2>
             <div className="mt-12 grid gap-6 sm:grid-cols-3">
               {models.map((model) => (
@@ -170,7 +207,7 @@ export default function ResendPricingCalculatorPage() {
           </Container>
         </section>
 
-        <section className="border-t border-border bg-oat/30">
+        <section className="border-t border-border">
           <Container className="py-16 sm:py-20">
             <div className="mx-auto max-w-2xl text-center">
               <h2 className="font-display text-3xl text-foreground sm:text-4xl">
@@ -261,11 +298,11 @@ export default function ResendPricingCalculatorPage() {
           </Container>
         </section>
 
-        <section className="border-t border-border">
+        <section className="border-t border-border bg-oat/30">
           <Container className="py-16 sm:py-20">
             <div className="mx-auto max-w-3xl">
               <h2 className="font-display text-3xl text-foreground sm:text-4xl">
-                When Resend is the better buy
+                When Resend is the better choice
               </h2>
               <div className="mt-8 space-y-6 text-muted-foreground">
                 <p className="leading-relaxed">
@@ -277,7 +314,7 @@ export default function ResendPricingCalculatorPage() {
                   a day, plus 1,000
                   marketing contacts with unlimited broadcasts to them.
                   day3&apos;s free tier only sends to your own team, so the first
-                  real email costs $1. If you fit inside Resend&apos;s free
+                  real email costs {pricingTiers[0].price}. If you fit inside Resend&apos;s free
                   plan, stay there.
                 </p>
                 <p className="leading-relaxed">
@@ -315,7 +352,7 @@ export default function ResendPricingCalculatorPage() {
           </Container>
         </section>
 
-        <section className="border-t border-border bg-oat/30">
+        <section className="border-t border-border">
           <Container className="py-16 sm:py-20">
             <div className="mx-auto max-w-3xl">
               <h2 className="font-display text-2xl text-foreground sm:text-3xl">
@@ -366,11 +403,11 @@ export default function ResendPricingCalculatorPage() {
           </Container>
         </section>
 
-        <section className="border-t border-border">
+        <section className="border-t border-border bg-oat/30">
           <Container className="py-16 sm:py-20">
             <div className="mx-auto max-w-3xl">
               <h2 className="font-display text-3xl text-foreground sm:text-4xl">
-                Questions
+                Resend pricing questions
               </h2>
               <dl className="mt-10 divide-y divide-border border-t border-border">
                 {faqs.map((faq) => (
@@ -387,7 +424,7 @@ export default function ResendPricingCalculatorPage() {
           </Container>
         </section>
 
-        <section className="border-t border-border bg-oat/30">
+        <section className="border-t border-border">
           <Container className="py-16 text-center sm:py-20">
             <h2 className="font-display text-3xl text-foreground sm:text-4xl">
               One domain. One allowance. One bill.
@@ -416,12 +453,13 @@ export default function ResendPricingCalculatorPage() {
         <RelatedLinks
           refs={[
             "compare:resend-alternative",
+            "page:/pricing-calculators",
             "page:/pricing",
-            "page:/pricing/for",
             "page:/how-it-works",
             "feature:api",
             "for:startups",
           ]}
+          path={calc.path}
           heading="Keep reading"
           className="border-t border-border"
         />

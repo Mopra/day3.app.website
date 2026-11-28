@@ -3,6 +3,7 @@ import { company, docsLinks, siteConfig } from "@/lib/site";
 import { featurePages } from "@/lib/features-content";
 import { comparePages } from "@/lib/compare-content";
 import { pricingForPages } from "@/lib/pricing-for-content";
+import { calculatorPages } from "@/lib/calculator-pages";
 import { audiencePages } from "@/lib/audience-content";
 import { sortedBlogPosts } from "@/lib/blog-content";
 import { changelogEntries } from "@/lib/changelog-content";
@@ -123,11 +124,11 @@ function buildLlmsTxt(): string {
   lines.push(`- [Who it's for](${siteUrl}/for): startups, indie developers, SaaS teams`);
   lines.push(`- [Migrate](${siteUrl}/migrate): moving a list to day3 in screenshots: sending domain, DKIM/SPF/DMARC records, CSV import, test send`);
   lines.push(`- [Compare](${siteUrl}/compare): how day3 compares to other email tools`);
-  lines.push(`- [Resend vs day3 pricing calculator](${siteUrl}/resend-pricing-calculator): an interactive cost comparison against Resend's published prices, including the cases where Resend is cheaper`);
-  lines.push(`- [beehiiv vs day3 pricing calculator](${siteUrl}/beehiiv-pricing-calculator): what a list costs on beehiiv's published subscriber-tier prices against day3's per-send price, including the cases where beehiiv is cheaper and the features (referrals, ad network, web archive) day3 does not have`);
-  lines.push(`- [Kit (ConvertKit) vs day3 pricing calculator](${siteUrl}/kit-pricing-calculator): what a list costs on Kit's published Creator prices against day3's per-send price, including where Kit is cheaper (its Free plan up to 10,000 subscribers, and big lists mailed daily) and how to move a Kit list`);
-  lines.push(`- [Mailchimp vs day3 pricing calculator](${siteUrl}/mailchimp-pricing-calculator): what an audience costs on Mailchimp's published Essentials, Standard and Premium prices (with their send caps) against day3's per-send price, including where Mailchimp is cheaper and how to move a Mailchimp audience`);
-  lines.push(`- [MailerLite vs day3 pricing calculator](${siteUrl}/mailerlite-pricing-calculator): what a list costs on MailerLite's published Comfort and Power prices against day3's per-send price, including where MailerLite is cheaper and how to move a MailerLite list`);
+  lines.push(`- [Email pricing calculators](${siteUrl}/pricing-calculators): hub for the five calculators below, with what a 10,000-subscriber list mailed weekly costs on each tool, every competitor figure dated`);
+  // From the calculator registry, so the answer here matches the page's own.
+  for (const calc of calculatorPages) {
+    lines.push(`- [${calc.linkLabel}](${siteUrl}${calc.path}): ${calc.linkDescription} ${calc.answer}`);
+  }
   lines.push(`- [Deliverability](${siteUrl}/deliverability): how day3 gets your email to the inbox`);
   lines.push(`- [Guides](${siteUrl}/blog): reference writing on authentication, unsubscribe compliance, consent, and email pricing models`);
   lines.push("");

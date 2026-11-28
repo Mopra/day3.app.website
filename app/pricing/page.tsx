@@ -9,6 +9,7 @@ import { SiteHeader } from "@/components/marketing/site-header";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { RelatedLinks } from "@/components/marketing/related-links";
 import { PricingSlider } from "@/components/marketing/pricing-slider";
+import { CalculatorLinks } from "@/components/marketing/calculator-sections";
 import {
   JsonLd,
   breadcrumbSchema,
@@ -174,8 +175,13 @@ export default function PricingPage() {
             </p>
           </Container>
         </section>
+        <CalculatorLinks
+          heading="Pricing calculators"
+          intro="Coming from another tool? Price your list on it. Each calculator reads the other tool's own pricing page, shows the date it did, and says where that tool comes out cheaper."
+        />
         <RelatedLinks
-          refs={["page:/pricing/for", "page:/resend-pricing-calculator", "page:/how-it-works", "blog:per-subscriber-vs-per-send-email-pricing", "compare:mailchimp-alternative", "feature:audiences", "for:startups", "page:/deliverability", "page:/migrate"]}
+          path="/pricing"
+          refs={["page:/pricing/for", "page:/pricing-calculators", "page:/how-it-works", "blog:per-subscriber-vs-per-send-email-pricing", "compare:mailchimp-alternative", "feature:audiences", "for:startups", "page:/deliverability", "page:/migrate"]}
           heading={"Before you pick a plan"}
           className="border-t border-border"
         />

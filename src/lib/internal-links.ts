@@ -1,5 +1,6 @@
 import { audiencePages } from "@/lib/audience-content";
 import { blogPosts } from "@/lib/blog-content";
+import { calculatorPages } from "@/lib/calculator-pages";
 import { comparePages } from "@/lib/compare-content";
 import { featurePages } from "@/lib/features-content";
 import { docsLinks, type DocsLinkKey } from "@/lib/site";
@@ -91,36 +92,20 @@ const standalonePages: Record<string, InternalLink> = {
     description:
       "How day3 acts as your processor, the rights it upholds, and the agreements on offer.",
   },
-  "/resend-pricing-calculator": {
-    label: "Resend vs day3 calculator",
-    href: "/resend-pricing-calculator",
+  "/pricing-calculators": {
+    label: "Email pricing calculators",
+    href: "/pricing-calculators",
     description:
-      "Move three sliders and see which is cheaper, including the cases where Resend wins.",
+      "Mailchimp, Kit, MailerLite, beehiiv and Resend, each priced from their own dated pricing page against paying per send.",
   },
-  "/beehiiv-pricing-calculator": {
-    label: "beehiiv vs day3 calculator",
-    href: "/beehiiv-pricing-calculator",
-    description:
-      "What your list costs on beehiiv's published plans against day3's per-send price, including where beehiiv wins.",
-  },
-  "/kit-pricing-calculator": {
-    label: "Kit vs day3 calculator",
-    href: "/kit-pricing-calculator",
-    description:
-      "What your list costs on Kit's published Creator prices against day3's per-send price, including where Kit wins.",
-  },
-  "/mailchimp-pricing-calculator": {
-    label: "Mailchimp vs day3 calculator",
-    href: "/mailchimp-pricing-calculator",
-    description:
-      "What your audience costs on Mailchimp's published plans and send caps against day3's per-send price, including where Mailchimp wins.",
-  },
-  "/mailerlite-pricing-calculator": {
-    label: "MailerLite vs day3 calculator",
-    href: "/mailerlite-pricing-calculator",
-    description:
-      "What your list costs on MailerLite's published Comfort and Power prices against day3's per-send price, including where MailerLite wins.",
-  },
+  // The five calculators, resolved from their registry so the anchor text and
+  // description match the pages themselves.
+  ...Object.fromEntries(
+    calculatorPages.map((calc) => [
+      calc.path,
+      { label: calc.linkLabel, href: calc.path, description: calc.linkDescription },
+    ]),
+  ),
   "/compare": {
     label: "All comparisons",
     href: "/compare",
@@ -227,10 +212,57 @@ function resolve(ref: string): InternalLink | null {
   return null;
 }
 
-export function resolveLinks(refs: readonly string[]): InternalLink[] {
+const PER_SEND_POST = "blog:per-subscriber-vs-per-send-email-pricing";
+const CONSENT_POSTS = [
+  "blog:gdpr-opt-in-vs-opt-out",
+  "blog:soft-opt-in-gdpr-pecr",
+  "blog:email-opt-in-laws-by-country",
+];
+
+/**
+ * Links a page gains from the mesh on top of the refs its own content module
+ * lists, keyed by the page's path. This is how a new page joins pages whose
+ * content files are owned elsewhere (compare-content.ts, the audience and
+ * feature modules) without editing them: the template passes its path to
+ * RelatedLinks and the additions are appended, deduplicated as usual.
+ *
+ * Unknown refs drop out silently, so a post that is renamed degrades to a
+ * missing link rather than a failed build.
+ */
+const meshAdditions: Record<string, readonly string[]> = {
+  "/pricing-calculators": [PER_SEND_POST],
+  ...Object.fromEntries(calculatorPages.map((calc) => [calc.path, [PER_SEND_POST]])),
+  "/pricing": ["page:/pricing-calculators"],
+  "/pricing/for": [PER_SEND_POST, "page:/pricing-calculators"],
+  "/compare/mailchimp-alternative": [PER_SEND_POST, "page:/pricing-calculators"],
+  "/compare/kit-alternative": [PER_SEND_POST, "page:/pricing-calculators"],
+  "/compare/mailerlite-alternative": [PER_SEND_POST, "page:/pricing-calculators"],
+  "/compare/beehiiv-alternative": [PER_SEND_POST, "page:/pricing-calculators"],
+  "/compare/resend-alternative": ["page:/pricing-calculators"],
+  "/gdpr": CONSENT_POSTS,
+  "/for/eu-companies": CONSENT_POSTS,
+  "/features/signup-forms": [
+    "blog:gdpr-double-opt-in",
+    "blog:email-sms-consent-separate-checkboxes",
+  ],
+};
+
+/** Every /pricing/for/<n>-subscribers page shares the hub's additions. */
+function additionsFor(path: string): readonly string[] {
+  if (/^\/pricing\/for\/\d+-subscribers$/.test(path))
+    return [PER_SEND_POST, "page:/pricing-calculators"];
+  return meshAdditions[path] ?? [];
+}
+
+/** A page's own refs plus whatever the mesh adds for its path. */
+export function refsFor(path: string, refs: readonly string[]): string[] {
+  return [...refs, ...additionsFor(path)];
+}
+
+export function resolveLinks(refs: readonly string[], path?: string): InternalLink[] {
   const seen = new Set<string>();
   const out: InternalLink[] = [];
-  for (const ref of refs) {
+  for (const ref of path ? refsFor(path, refs) : refs) {
     const link = resolve(ref);
     if (!link || seen.has(link.href)) continue;
     seen.add(link.href);

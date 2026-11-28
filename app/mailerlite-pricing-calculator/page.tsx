@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 
 import { ProviderPricingPage } from "@/components/marketing/provider-pricing-page";
 import { buildMetadata } from "@/lib/seo";
+import { pricingTiers } from "@/lib/site";
 import { formatCount, formatUsd } from "@/lib/resend-comparison";
+import {
+  day3PriceText,
+  getCalculatorPage,
+  perSendFaq,
+} from "@/lib/calculator-pages";
 import {
   MAILERLITE_API_IMPORT_LIVE,
   MAILERLITE_FREE_LIMIT,
@@ -15,39 +21,46 @@ import {
   mailerliteWorkedScenarios,
 } from "@/lib/mailerlite-comparison";
 
-const PATH = "/mailerlite-pricing-calculator";
+const calc = getCalculatorPage("mailerlite");
+const PATH = calc.path;
+const V = MAILERLITE_VERIFIED_ON;
+const entry = pricingTiers[0].price;
 
 export const metadata: Metadata = buildMetadata({
-  title: "MailerLite pricing calculator: MailerLite vs day3",
-  description:
-    "What your list costs on MailerLite's published Comfort and Power prices against day3's per-send price. A MailerLite alternative with unlimited subscribers.",
+  title: calc.metaTitle,
+  description: calc.metaDescription,
   path: PATH,
-  ogEyebrow: "Pricing calculator",
-  ogTitle: "MailerLite or day3? Move the slider.",
-  keywords: [
-    "mailerlite pricing calculator",
-    "mailerlite pricing",
-    "mailerlite alternative",
-    "cheaper than mailerlite",
-    "mailerlite price increase",
-    "mailerlite vs day3",
-  ],
+  ogEyebrow: "MailerLite pricing calculator",
+  ogTitle: "What your list costs on MailerLite, in US dollars",
+  keywords: calc.keywords,
 });
 
 // Read live off the snapshot, so the copy can never disagree with the table.
 const tier = (max: number) => mailerliteTiers.find((t) => t.max === max)!;
+const yearly = (n: number) => Math.round(n * 0.9 * 100) / 100;
 const comfort10k = tier(10_000).comfort;
+const power10k = tier(10_000).power;
 const comfort100k = tier(100_000).comfort;
 const comfort25kYearly = mailerliteModel.cost(25_000, 100_000, "yearly").priceUsd ?? 0;
+const comfort100kYearly = mailerliteModel.cost(100_000, 200_000, "yearly").priceUsd ?? 0;
 
 const faqs = [
   {
-    q: "How much does MailerLite cost?",
-    a: `On ${MAILERLITE_VERIFIED_ON}, MailerLite's own pricing page listed Free for up to ${formatCount(MAILERLITE_FREE_LIMIT)} subscribers and ${formatCount(MAILERLITE_FREE_SENDS)} emails a month, then Comfort from $12/mo and Power from $25/mo on monthly billing, both rising with your list. A 10,000-subscriber list was ${formatUsd(comfort10k)}/mo on Comfort; 100,000 was ${formatUsd(comfort100k)}/mo. Yearly billing takes 10% off. Above ${formatCount(MAILERLITE_MAX_PUBLISHED)} subscribers it's Enterprise, priced by sales.`,
+    q: "How much does MailerLite cost in US dollars?",
+    a: `On ${V}, MailerLite's own pricing page, read in US dollars, listed Free for up to ${formatCount(MAILERLITE_FREE_LIMIT)} subscribers and ${formatCount(MAILERLITE_FREE_SENDS)} emails a month, then Comfort from ${formatUsd(tier(500).comfort)}/mo and Power from ${formatUsd(tier(500).power)}/mo on monthly billing, both rising with your list. 100,000 subscribers was ${formatUsd(comfort100k)}/mo on Comfort. Yearly billing takes 10% off. Above ${formatCount(MAILERLITE_MAX_PUBLISHED)} subscribers it's Enterprise, priced by sales.`,
+  },
+  {
+    q: "How much does MailerLite cost for 10,000 subscribers?",
+    a: `On ${V}, ${formatUsd(comfort10k)}/mo on Comfort billed monthly, or ${formatUsd(yearly(comfort10k))}/mo billed yearly, with up to 100,000 emails a month. Power, with no send cap, was ${formatUsd(power10k)}/mo monthly. Mailed weekly, the same list is 40,000 emails, ${day3PriceText(40_000)}/mo billed per send.`,
+  },
+  perSendFaq(calc),
+  {
+    q: "What is a cheaper alternative to MailerLite for a large list?",
+    a: `A tool that bills by sends rather than subscribers. 100,000 subscribers mailed twice a month is ${formatUsd(comfort100kYearly)}/mo on MailerLite Comfort billed yearly (checked ${V}). The same 200,000 emails are ${day3PriceText(200_000)}/mo billed per send on day3, with subscribers unlimited. You give up MailerLite's websites, landing pages and designer.`,
   },
   {
     q: "Is day3 cheaper than MailerLite?",
-    a: `For most lists mailed weekly or less, yes, by several times. A 25,000-subscriber list mailed weekly is ${formatUsd(comfort25kYearly)}/mo on MailerLite Comfort with yearly billing; the same 100,000 emails are $25/mo on day3. MailerLite is cheaper under ${formatCount(MAILERLITE_FREE_LIMIT)} subscribers, where its Free plan costs nothing, and for a bigger list mailed close to daily on Power, which has no send cap.`,
+    a: `For most lists mailed weekly or less, yes, by several times. A 25,000-subscriber list mailed weekly is ${formatUsd(comfort25kYearly)}/mo on MailerLite Comfort with yearly billing (checked ${V}); the same 100,000 emails are ${day3PriceText(100_000)}/mo on day3. MailerLite is cheaper under ${formatCount(MAILERLITE_FREE_LIMIT)} subscribers, where its Free plan costs nothing, and for a bigger list mailed close to daily on Power, which has no send cap.`,
   },
   {
     q: "Does MailerLite limit how many emails I send?",
@@ -75,8 +88,27 @@ export default function MailerLitePricingCalculatorPage() {
       provider="mailerlite"
       model={mailerliteModel}
       path={PATH}
-      h1="What your list costs on MailerLite, and on day3."
-      lede="MailerLite bills by how many subscribers you have, and caps how much you send on Comfort. day3 bills by how many emails you send, and keeps subscribers unlimited. Here is the same list priced both ways."
+      answerNote={`MailerLite is cheaper under ${formatCount(MAILERLITE_FREE_LIMIT)} subscribers, on its Free plan, and for a big list mailed close to daily on Power.`}
+      lede="MailerLite bills by how many subscribers you have, and caps how much you send on Comfort. Paying per send bills only the emails that go out, with subscribers unlimited. Move the sliders to price your own list both ways, in US dollars."
+      costCaption={`MailerLite billed yearly, in US dollars, which is 10% under monthly; at 10,000 subscribers monthly billing is ${formatUsd(comfort10k)}/mo. Comfort where its send cap covers a weekly send, Power above it.`}
+      pricingWorks={[
+        {
+          title: "Prices in US dollars.",
+          body: "MailerLite shows its pricing page in the visitor's local currency. Every figure here was read in US dollars, so a reader in Europe will see different numbers on their own screen.",
+        },
+        {
+          title: "Free, then priced by subscribers.",
+          body: `Free holds ${formatCount(MAILERLITE_FREE_LIMIT)} subscribers and ${formatCount(MAILERLITE_FREE_SENDS)} emails a month. Comfort and Power are priced by subscriber tier, from 500 subscribers up to ${formatCount(MAILERLITE_MAX_PUBLISHED)}. Above that is Enterprise, priced through sales. Every subscriber counts, mailed this month or not.`,
+        },
+        {
+          title: "Comfort caps sends, Power doesn't.",
+          body: "Comfort allows 10 times the ceiling of your subscriber tier in emails a month. Power has no monthly cap, under a fair use policy, and costs more at every tier.",
+        },
+        {
+          title: "Yearly billing is 10% off.",
+          body: `At 10,000 subscribers, Comfort was ${formatUsd(comfort10k)}/mo billed monthly and ${formatUsd(yearly(comfort10k))}/mo billed yearly.`,
+        },
+      ]}
       meters={[
         {
           title: "MailerLite bills the list",
@@ -96,7 +128,7 @@ export default function MailerLitePricingCalculatorPage() {
       wins={[
         {
           title: "When the list is tiny.",
-          body: `MailerLite Free holds ${formatCount(MAILERLITE_FREE_LIMIT)} subscribers and ${formatCount(MAILERLITE_FREE_SENDS)} emails a month for nothing. day3's free tier only sends to your own team, so the first real email costs $1. If you fit inside MailerLite Free, stay there.`,
+          body: `MailerLite Free holds ${formatCount(MAILERLITE_FREE_LIMIT)} subscribers and ${formatCount(MAILERLITE_FREE_SENDS)} emails a month for nothing. day3's free tier only sends to your own team, so the first real email costs ${entry}. If you fit inside MailerLite Free, stay there.`,
         },
         {
           title: "When you send every day.",
@@ -121,7 +153,7 @@ export default function MailerLitePricingCalculatorPage() {
           },
           {
             title: "Import the CSV into a day3 audience",
-            body: "Upload the file; columns are matched by name, and extra columns become custom fields. Each file takes up to 5,000 rows, so split a bigger export, or script it against the API, which takes 1,000 contacts a call. The free tier holds 500 subscribers, so a bigger list needs a paid plan first, from $1/mo.",
+            body: `Upload the file; columns are matched by name, and extra columns become custom fields. Each file takes up to 5,000 rows, so split a bigger export, or script it against the API, which takes 1,000 contacts a call. The free tier holds 500 subscribers, so a bigger list needs a paid plan first, from ${entry}/mo.`,
           },
           {
             title: "Verify your domain and send a test",
@@ -161,11 +193,11 @@ export default function MailerLitePricingCalculatorPage() {
       faqs={faqs}
       related={[
         "compare:mailerlite-alternative",
+        "page:/pricing-calculators",
         "page:/mailchimp-pricing-calculator",
         "page:/kit-pricing-calculator",
-        "page:/pricing",
         "page:/pricing/for",
-        "blog:per-subscriber-vs-per-send-email-pricing",
+        "page:/pricing",
       ]}
     />
   );

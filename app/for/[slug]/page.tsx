@@ -219,7 +219,11 @@ export default async function AudienceDetailPage({ params }: PageProps) {
           </Container>
         </section>
 
-        <RelatedLinks refs={page.related} heading="Keep reading" />
+        <RelatedLinks
+          refs={page.related}
+          path={`/for/${page.slug}`}
+          heading="Keep reading"
+        />
 
         <section className="border-t border-border bg-oat/30">
           <Container className="py-16 text-center sm:py-20">

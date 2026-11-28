@@ -11,8 +11,14 @@ import {
   ProviderCalculator,
   type ProviderKey,
 } from "@/components/marketing/provider-calculator";
-import { JsonLd, breadcrumbSchema, faqSchema } from "@/components/seo/json-ld";
-import { siteConfig } from "@/lib/site";
+import {
+  CalculatorHero,
+  CalculatorJsonLd,
+  CostByListSize,
+  HowToolPricingWorks,
+} from "@/components/marketing/calculator-sections";
+import { pricingTiers, siteConfig } from "@/lib/site";
+import { getCalculatorPage } from "@/lib/calculator-pages";
 import { formatCount, formatUsd } from "@/lib/resend-comparison";
 import {
   compare,
@@ -25,19 +31,27 @@ import {
  * The page body shared by /kit-pricing-calculator,
  * /mailchimp-pricing-calculator and /mailerlite-pricing-calculator.
  *
- * Laid out like /beehiiv-pricing-calculator: hero, calculator, the two
- * meters, worked examples, where the other tool wins, how to move, how it's
- * calculated, questions. Each route supplies its own copy and its own model;
- * every number on the page is read from that model, so copy and calculator
- * cannot disagree.
+ * Laid out like /beehiiv-pricing-calculator: hero with the answer, calculator,
+ * cost by list size, how the competitor's pricing works, the two meters,
+ * worked examples, when the other tool is the better choice, how to move, how
+ * it's calculated, questions. Each route supplies its own copy and its own
+ * model; the H1, title and answer come from the calculator registry
+ * (calculator-pages.ts). Every number is read from a model, so copy and
+ * calculator cannot disagree.
  */
 
 export type ProviderPageProps = {
   provider: ProviderKey;
   model: ProviderModel;
   path: string;
-  h1: string;
+  /** The paragraph under the answer: the two models, in plain words. */
   lede: string;
+  /** One sentence after the answer: when the competitor comes out cheaper. */
+  answerNote?: string;
+  /** How the competitor's pricing works: tiers, what is counted, overage. */
+  pricingWorks: { title: string; body: React.ReactNode }[];
+  /** Under the cost table: what the competitor column includes. */
+  costCaption: React.ReactNode;
   meters: { icon?: LucideIcon; title: string; body: string }[];
   worked: { label: string; scenario: Scenario }[];
   /** One line under the worked-examples heading, naming the price basis. */
@@ -62,6 +76,7 @@ const words = ["None", "One", "Two", "Three", "Four", "Five", "Six"];
 
 export function ProviderPricingPage(props: ProviderPageProps) {
   const { model } = props;
+  const calc = getCalculatorPage(props.provider);
   const rows = props.worked.map((row) => ({
     ...row,
     verdict: compare(model, row.scenario),
@@ -70,30 +85,12 @@ export function ProviderPricingPage(props: ProviderPageProps) {
 
   return (
     <>
-      <JsonLd data={faqSchema(props.faqs)} />
-      <JsonLd
-        data={breadcrumbSchema([
-          { name: "Home", path: "/" },
-          { name: `${model.name} pricing calculator`, path: props.path },
-        ])}
-      />
+      <CalculatorJsonLd page={calc} faqs={props.faqs} />
 
       <SiteHeader />
 
       <main id="main">
-        <section className="border-b border-border bg-oat/30">
-          <Container className="py-16 text-center sm:py-20">
-            <p className="text-sm font-medium uppercase tracking-wider text-caramel">
-              Pricing calculator
-            </p>
-            <h1 className="mx-auto mt-3 max-w-3xl font-display text-4xl leading-tight text-foreground sm:text-5xl">
-              {props.h1}
-            </h1>
-            <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-              {props.lede}
-            </p>
-          </Container>
-        </section>
+        <CalculatorHero page={calc} note={props.answerNote} lede={props.lede} />
 
         <section>
           <Container className="py-12 sm:py-16">
@@ -119,10 +116,14 @@ export function ProviderPricingPage(props: ProviderPageProps) {
           </Container>
         </section>
 
-        <section className="border-t border-border">
+        <CostByListSize page={calc} caption={props.costCaption} className="bg-oat/30" />
+
+        <HowToolPricingWorks page={calc} items={props.pricingWorks} />
+
+        <section className="border-t border-border bg-oat/30">
           <Container className="py-16 sm:py-20">
             <h2 className="text-center font-display text-3xl text-foreground sm:text-4xl">
-              Two meters, pointed at different things
+              {model.name} vs pay-per-send: two meters
             </h2>
             <div className="mt-12 grid gap-6 sm:grid-cols-3">
               {props.meters.map((meter, i) => {
@@ -144,7 +145,7 @@ export function ProviderPricingPage(props: ProviderPageProps) {
           </Container>
         </section>
 
-        <section className="border-t border-border bg-oat/30">
+        <section className="border-t border-border">
           <Container className="py-16 sm:py-20">
             <div className="mx-auto max-w-2xl text-center">
               <h2 className="font-display text-3xl text-foreground sm:text-4xl">
@@ -227,11 +228,11 @@ export function ProviderPricingPage(props: ProviderPageProps) {
           </Container>
         </section>
 
-        <section className="border-t border-border">
+        <section className="border-t border-border bg-oat/30">
           <Container className="py-16 sm:py-20">
             <div className="mx-auto max-w-3xl">
               <h2 className="font-display text-3xl text-foreground sm:text-4xl">
-                Where {model.name} wins
+                When {model.name} is the better choice
               </h2>
               <div className="mt-8 space-y-6 text-muted-foreground">
                 {props.wins.map((win) => (
@@ -257,7 +258,7 @@ export function ProviderPricingPage(props: ProviderPageProps) {
           </Container>
         </section>
 
-        <section className="border-t border-border bg-oat/30">
+        <section className="border-t border-border">
           <Container className="py-16 sm:py-20">
             <div className="mx-auto max-w-3xl">
               <h2 className="font-display text-3xl text-foreground sm:text-4xl">
@@ -309,7 +310,7 @@ export function ProviderPricingPage(props: ProviderPageProps) {
           </Container>
         </section>
 
-        <section className="border-t border-border">
+        <section className="border-t border-border bg-oat/30">
           <Container className="py-16 sm:py-20">
             <div className="mx-auto max-w-3xl">
               <h2 className="font-display text-2xl text-foreground sm:text-3xl">
@@ -329,18 +330,19 @@ export function ProviderPricingPage(props: ProviderPageProps) {
                   </Link>{" "}
                   that covers subscribers times sends. The page reads it live, so
                   it cannot go stale. day3&apos;s free tier sends only to your
-                  own team, so the first real email costs $1.
+                  own team, so the first real email costs{" "}
+                  {pricingTiers[0].price}.
                 </li>
               </ul>
             </div>
           </Container>
         </section>
 
-        <section className="border-t border-border bg-oat/30">
+        <section className="border-t border-border">
           <Container className="py-16 sm:py-20">
             <div className="mx-auto max-w-3xl">
               <h2 className="font-display text-3xl text-foreground sm:text-4xl">
-                Questions
+                {model.name} pricing questions
               </h2>
               <dl className="mt-10 divide-y divide-border border-t border-border">
                 {props.faqs.map((faq) => (
@@ -357,7 +359,7 @@ export function ProviderPricingPage(props: ProviderPageProps) {
           </Container>
         </section>
 
-        <section className="border-t border-border">
+        <section className="border-t border-border bg-oat/30">
           <Container className="py-16 text-center sm:py-20">
             <h2 className="font-display text-3xl text-foreground sm:text-4xl">
               Unlimited subscribers. Pay for the sends.
@@ -385,6 +387,7 @@ export function ProviderPricingPage(props: ProviderPageProps) {
 
         <RelatedLinks
           refs={props.related}
+          path={props.path}
           heading="Keep reading"
           className="border-t border-border"
         />

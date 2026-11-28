@@ -280,6 +280,48 @@ export function blogSchema(
   };
 }
 
+/**
+ * A free in-browser tool, for the pricing calculators. Describes the calculator
+ * itself, not day3: it is free to use, which is what the zero-price Offer says.
+ * day3's own plans live on the SoftwareApplication entity on /pricing.
+ */
+export function webApplicationSchema({
+  name,
+  description,
+  path,
+  dateModified,
+  about,
+}: {
+  name: string;
+  description: string;
+  path: string;
+  dateModified: string;
+  /** The product whose pricing the tool computes, e.g. "Mailchimp". */
+  about: string;
+}) {
+  const url = new URL(path, siteUrl).toString();
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "@id": `${url}#calculator`,
+    name,
+    description,
+    url,
+    applicationCategory: "BusinessApplication",
+    applicationSubCategory: "Pricing calculator",
+    operatingSystem: "Any",
+    browserRequirements: "Requires JavaScript. Cost tables render without it.",
+    isAccessibleForFree: true,
+    inLanguage: "en",
+    dateModified,
+    about: { "@type": "SoftwareApplication", name: about },
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    publisher: { "@id": `${siteUrl}/#organization` },
+    isPartOf: { "@id": `${siteUrl}/#website` },
+  };
+}
+
 /** Breadcrumb trail. Pass items in order, root first. */
 export function breadcrumbSchema(items: { name: string; path: string }[]) {
   return {

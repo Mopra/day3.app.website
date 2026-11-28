@@ -9,6 +9,7 @@ import { Container } from "@/components/marketing/container";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { RelatedLinks } from "@/components/marketing/related-links";
+import { CalculatorLinks } from "@/components/marketing/calculator-sections";
 import { JsonLd, breadcrumbSchema, faqSchema } from "@/components/seo/json-ld";
 import { buildMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
@@ -181,11 +182,20 @@ export default async function PricingForPage({ params }: PageProps) {
               <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
                 We don&apos;t print other tools&apos; prices here. They change, and
                 a stale figure is worse than none. Take the emails-per-month
-                numbers above to their pricing page and run them yourself.
+                numbers above to their pricing page and run them yourself, or
+                use one of the calculators below, which print each tool&apos;s
+                price beside the date we read it.
               </p>
             </div>
           </Container>
         </section>
+
+        {/* The calculators' cost tables stop at 100,000; past that, plain labels. */}
+        <CalculatorLinks
+          heading={`${count} subscribers on other tools`}
+          subscribers={page.subscribers <= 100_000 ? page.subscribers : undefined}
+          className="border-t-0 border-b border-border"
+        />
 
         {/* FAQ */}
         <section className="border-b border-border">
@@ -232,6 +242,7 @@ export default async function PricingForPage({ params }: PageProps) {
 
         <RelatedLinks
           refs={page.related}
+          path={`/pricing/for/${page.slug}`}
           heading="Keep reading"
           className="border-b border-border"
         />

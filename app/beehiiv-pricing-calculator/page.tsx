@@ -9,48 +9,68 @@ import { SiteHeader } from "@/components/marketing/site-header";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { RelatedLinks } from "@/components/marketing/related-links";
 import { BeehiivCalculator } from "@/components/marketing/beehiiv-calculator";
-import { JsonLd, breadcrumbSchema, faqSchema } from "@/components/seo/json-ld";
+import {
+  CalculatorHero,
+  CalculatorJsonLd,
+  CostByListSize,
+  HowToolPricingWorks,
+} from "@/components/marketing/calculator-sections";
 import { buildMetadata } from "@/lib/seo";
-import { siteConfig } from "@/lib/site";
+import { pricingTiers, siteConfig } from "@/lib/site";
 import { formatCount, formatUsd } from "@/lib/resend-comparison";
+import {
+  day3PriceText,
+  getCalculatorPage,
+  perSendFaq,
+} from "@/lib/calculator-pages";
 import {
   BEEHIIV_FREE_LIMIT,
   BEEHIIV_PRICING_URL,
   BEEHIIV_VERIFIED_ON,
   beehiivCost,
+  beehiivStops,
   compare,
   workedScenarios,
 } from "@/lib/beehiiv-comparison";
 
+const calc = getCalculatorPage("beehiiv");
+const V = BEEHIIV_VERIFIED_ON;
+const entry = pricingTiers[0].price;
+
 export const metadata: Metadata = buildMetadata({
-  title: "beehiiv pricing calculator: beehiiv vs day3",
-  description:
-    "What your list costs on beehiiv's published plans against day3's per-send price. Move two sliders, including the cases where beehiiv is cheaper.",
-  path: "/beehiiv-pricing-calculator",
-  ogEyebrow: "Pricing calculator",
-  ogTitle: "beehiiv or day3? Move the slider.",
-  keywords: [
-    "beehiiv pricing",
-    "beehiiv pricing calculator",
-    "beehiiv price increase",
-    "beehiiv alternative",
-    "cheaper than beehiiv",
-    "beehiiv vs day3",
-  ],
+  title: calc.metaTitle,
+  description: calc.metaDescription,
+  path: calc.path,
+  ogEyebrow: "beehiiv pricing calculator",
+  ogTitle: "What 1,000 to 100,000 subscribers cost on beehiiv",
+  keywords: calc.keywords,
 });
 
 // Read live off the snapshot, so the copy can never disagree with the table.
+const usd = (n: number | null) => (n === null ? "custom" : formatUsd(n));
 const lite10k = beehiivCost(10_000, "yearly").priceUsd;
-const pro100k = beehiivCost(100_000, "yearly").priceUsd;
+const lite10kMonthly = beehiivCost(10_000, "monthly").priceUsd;
+const lite100k = beehiivCost(100_000, "yearly").priceUsd;
+const pro100k = beehiivCost(100_000, "yearly").proUsd;
+const firstStop = beehiivStops[0];
 
 const faqs = [
   {
+    q: "How much does beehiiv cost for 10,000 subscribers?",
+    a: `On ${V}, beehiiv's pricing page listed a 10,000-subscriber list at ${usd(lite10k)}/mo on Lite billed yearly, or ${usd(lite10kMonthly)}/mo billed monthly, with unlimited sends. Mailed weekly, the same list is 40,000 emails, ${day3PriceText(40_000)}/mo billed per send.`,
+  },
+  {
     q: "How much does beehiiv cost?",
-    a: `On ${BEEHIIV_VERIFIED_ON}, beehiiv's own pricing page listed Free up to ${formatCount(BEEHIIV_FREE_LIMIT)} subscribers, then Lite from $49/mo and Pro from $95/mo on yearly billing, both rising with the list. A 10,000-subscriber list was ${lite10k === null ? "custom" : formatUsd(lite10k)}/mo on Lite; 100,000 was ${pro100k === null ? "custom" : formatUsd(pro100k)}/mo on Pro. Monthly billing costs more. Above 250,000 subscribers it's Enterprise, priced by sales.`,
+    a: `On ${V}, beehiiv's own pricing page listed Free up to ${formatCount(BEEHIIV_FREE_LIMIT)} subscribers, then Lite from ${formatUsd(firstStop.lite!.yearly)}/mo and Pro from ${formatUsd(firstStop.pro.yearly)}/mo on yearly billing, both rising with the list. 100,000 subscribers was ${usd(lite100k)}/mo on Lite and ${usd(pro100k)}/mo on Pro. Monthly billing costs more. Above 250,000 subscribers it's Enterprise, priced by sales.`,
+  },
+  perSendFaq(calc),
+  {
+    q: "What is a cheaper alternative to beehiiv for a large list?",
+    a: `A tool that bills by sends rather than subscribers. 100,000 subscribers is ${usd(lite100k)}/mo on beehiiv Lite billed yearly (checked ${V}), however often you mail them. Mailed twice a month, that is 200,000 emails, ${day3PriceText(200_000)}/mo billed per send on day3. beehiiv stays the better buy if you mail daily or earn through its ad network and referrals.`,
   },
   {
     q: "Is day3 cheaper than beehiiv?",
-    a: "For most lists mailed weekly or less, yes, usually by several times. beehiiv prices every subscriber whether you mail them or not; day3 prices only the emails you send. beehiiv is cheaper under 2,500 subscribers, where its Free plan costs nothing, and for a list mailed close to daily, because its sends are unlimited.",
+    a: `For most lists mailed weekly or less, yes, usually by several times. beehiiv prices every subscriber whether you mail them or not; day3 prices only the emails you send. beehiiv is cheaper under ${formatCount(BEEHIIV_FREE_LIMIT)} subscribers, where its Free plan costs nothing, and for a list mailed close to daily, because its sends are unlimited.`,
   },
   {
     q: "Why does beehiiv's price ignore how often I send?",
@@ -97,32 +117,16 @@ export default function BeehiivPricingCalculatorPage() {
 
   return (
     <>
-      <JsonLd data={faqSchema(faqs)} />
-      <JsonLd
-        data={breadcrumbSchema([
-          { name: "Home", path: "/" },
-          { name: "beehiiv pricing calculator", path: "/beehiiv-pricing-calculator" },
-        ])}
-      />
+      <CalculatorJsonLd page={calc} faqs={faqs} />
 
       <SiteHeader />
 
       <main id="main">
-        <section className="border-b border-border bg-oat/30">
-          <Container className="py-16 text-center sm:py-20">
-            <p className="text-sm font-medium uppercase tracking-wider text-caramel">
-              Pricing calculator
-            </p>
-            <h1 className="mx-auto mt-3 max-w-3xl font-display text-4xl leading-tight text-foreground sm:text-5xl">
-              What your list costs on beehiiv, and on day3.
-            </h1>
-            <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-              beehiiv bills by how many subscribers you have. day3 bills by how
-              many emails you send. If your beehiiv renewal just went up, here
-              is the same list priced the other way.
-            </p>
-          </Container>
-        </section>
+        <CalculatorHero
+          page={calc}
+          note={`beehiiv is cheaper under ${formatCount(BEEHIIV_FREE_LIMIT)} subscribers, on its Free plan, and for a big list mailed close to daily.`}
+          lede="beehiiv bills by how many subscribers you have, with unlimited sends. Paying per send bills only the emails that go out, with the list unlimited. If your beehiiv renewal just went up, move the sliders to price the same list the other way."
+        />
 
         <section>
           <Container className="py-12 sm:py-16">
@@ -148,10 +152,38 @@ export default function BeehiivPricingCalculatorPage() {
           </Container>
         </section>
 
-        <section className="border-t border-border">
+        <CostByListSize
+          page={calc}
+          className="bg-oat/30"
+          caption={`beehiiv billed yearly, its lower price; at 10,000 subscribers monthly billing is ${usd(lite10kMonthly)}/mo. Free up to ${formatCount(BEEHIIV_FREE_LIMIT)} subscribers, then Lite, the cheapest paid plan.`}
+        />
+
+        <HowToolPricingWorks
+          page={calc}
+          items={[
+            {
+              title: `Free up to ${formatCount(BEEHIIV_FREE_LIMIT)} subscribers.`,
+              body: "beehiiv's Free plan costs nothing until the list passes that size, with unlimited sends.",
+            },
+            {
+              title: "Lite and Pro are priced by list size.",
+              body: "Both plans have a price per subscriber tier. Lite holds up to 100,000 subscribers and Pro up to 250,000. Above that is Enterprise, which beehiiv prices through sales. Pro is the plan that removes beehiiv branding.",
+            },
+            {
+              title: "Every subscriber counts, sends don't.",
+              body: "The tier is set by everyone on the list, mailed this month or not. Sends are unlimited on every plan, so a daily newsletter costs the same as a monthly one.",
+            },
+            {
+              title: "Yearly billing is cheaper.",
+              body: `At 10,000 subscribers, Lite was ${usd(lite10k)}/mo billed yearly against ${usd(lite10kMonthly)}/mo billed monthly.`,
+            },
+          ]}
+        />
+
+        <section className="border-t border-border bg-oat/30">
           <Container className="py-16 sm:py-20">
             <h2 className="text-center font-display text-3xl text-foreground sm:text-4xl">
-              Two meters, pointed at different things
+              beehiiv vs pay-per-send: two meters
             </h2>
             <div className="mt-12 grid gap-6 sm:grid-cols-3">
               {models.map((model) => (
@@ -172,7 +204,7 @@ export default function BeehiivPricingCalculatorPage() {
           </Container>
         </section>
 
-        <section className="border-t border-border bg-oat/30">
+        <section className="border-t border-border">
           <Container className="py-16 sm:py-20">
             <div className="mx-auto max-w-2xl text-center">
               <h2 className="font-display text-3xl text-foreground sm:text-4xl">
@@ -259,11 +291,11 @@ export default function BeehiivPricingCalculatorPage() {
           </Container>
         </section>
 
-        <section className="border-t border-border">
+        <section className="border-t border-border bg-oat/30">
           <Container className="py-16 sm:py-20">
             <div className="mx-auto max-w-3xl">
               <h2 className="font-display text-3xl text-foreground sm:text-4xl">
-                When beehiiv is the better buy
+                When beehiiv is the better choice
               </h2>
               <div className="mt-8 space-y-6 text-muted-foreground">
                 <p className="leading-relaxed">
@@ -273,7 +305,7 @@ export default function BeehiivPricingCalculatorPage() {
                   beehiiv&apos;s Free plan holds up to{" "}
                   {formatCount(BEEHIIV_FREE_LIMIT)} subscribers with unlimited
                   sends. day3&apos;s free tier only sends to your own team, so
-                  the first real email costs $1. If you fit inside beehiiv Free,
+                  the first real email costs {entry}. If you fit inside beehiiv Free,
                   stay there.
                 </p>
                 <p className="leading-relaxed">
@@ -312,7 +344,7 @@ export default function BeehiivPricingCalculatorPage() {
           </Container>
         </section>
 
-        <section className="border-t border-border bg-oat/30">
+        <section className="border-t border-border">
           <Container className="py-16 sm:py-20">
             <div className="mx-auto max-w-3xl">
               <h2 className="font-display text-2xl text-foreground sm:text-3xl">
@@ -361,11 +393,11 @@ export default function BeehiivPricingCalculatorPage() {
           </Container>
         </section>
 
-        <section className="border-t border-border">
+        <section className="border-t border-border bg-oat/30">
           <Container className="py-16 sm:py-20">
             <div className="mx-auto max-w-3xl">
               <h2 className="font-display text-3xl text-foreground sm:text-4xl">
-                Questions
+                beehiiv pricing questions
               </h2>
               <dl className="mt-10 divide-y divide-border border-t border-border">
                 {faqs.map((faq) => (
@@ -382,7 +414,7 @@ export default function BeehiivPricingCalculatorPage() {
           </Container>
         </section>
 
-        <section className="border-t border-border bg-oat/30">
+        <section className="border-t border-border">
           <Container className="py-16 text-center sm:py-20">
             <h2 className="font-display text-3xl text-foreground sm:text-4xl">
               Unlimited subscribers. Pay for the sends.
@@ -415,12 +447,13 @@ export default function BeehiivPricingCalculatorPage() {
         <RelatedLinks
           refs={[
             "compare:beehiiv-alternative",
-            "page:/pricing",
+            "page:/pricing-calculators",
+            "page:/kit-pricing-calculator",
             "page:/pricing/for",
-            "page:/resend-pricing-calculator",
-            "blog:per-subscriber-vs-per-send-email-pricing",
+            "page:/pricing",
             "for:saas",
           ]}
+          path={calc.path}
           heading="Keep reading"
           className="border-t border-border"
         />

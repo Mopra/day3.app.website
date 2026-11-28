@@ -13,6 +13,7 @@ import { JsonLd, breadcrumbSchema } from "@/components/seo/json-ld";
 import { buildMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 import { comparePages } from "@/lib/compare-content";
+import { calculatorPages } from "@/lib/calculator-pages";
 
 export const metadata: Metadata = buildMetadata({
   title: "day3 vs Mailchimp, Kit, Resend, Substack & more",
@@ -35,11 +36,8 @@ export const metadata: Metadata = buildMetadata({
 });
 
 const calculators = [
-  { href: "/mailchimp-pricing-calculator", label: "Mailchimp vs day3" },
-  { href: "/kit-pricing-calculator", label: "Kit (ConvertKit) vs day3" },
-  { href: "/mailerlite-pricing-calculator", label: "MailerLite vs day3" },
-  { href: "/beehiiv-pricing-calculator", label: "beehiiv vs day3" },
-  { href: "/resend-pricing-calculator", label: "Resend vs day3" },
+  ...calculatorPages.map((calc) => ({ href: calc.path, label: calc.linkLabel })),
+  { href: "/pricing-calculators", label: "All five, at 10,000 subscribers" },
 ];
 
 export default function CompareHubPage() {

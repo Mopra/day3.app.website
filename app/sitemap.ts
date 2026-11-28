@@ -4,11 +4,7 @@ import { siteUrl } from "@/lib/seo";
 import { featurePages } from "@/lib/features-content";
 import { comparePages } from "@/lib/compare-content";
 import { PRICING_FOR_UPDATED, pricingForPages } from "@/lib/pricing-for-content";
-import { RESEND_VERIFIED_ON } from "@/lib/resend-comparison";
-import { BEEHIIV_VERIFIED_ON } from "@/lib/beehiiv-comparison";
-import { KIT_VERIFIED_ON } from "@/lib/kit-comparison";
-import { MAILCHIMP_VERIFIED_ON } from "@/lib/mailchimp-comparison";
-import { MAILERLITE_VERIFIED_ON } from "@/lib/mailerlite-comparison";
+import { CALCULATOR_PAGES_UPDATED, calculatorPages } from "@/lib/calculator-pages";
 import { audiencePages } from "@/lib/audience-content";
 import { sortedBlogPosts } from "@/lib/blog-content";
 import { changelogEntries } from "@/lib/changelog-content";
@@ -48,13 +44,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const staticRoutes: StaticRoute[] = [
     { path: "/", lastModified: "2026-09-18", priority: 1, changeFrequency: "weekly" },
-    { path: "/pricing", lastModified: "2026-08-12", priority: 0.9, changeFrequency: "weekly" },
+    { path: "/pricing", lastModified: "2026-11-29", priority: 0.9, changeFrequency: "weekly" },
     { path: "/pricing/for", lastModified: PRICING_FOR_UPDATED, priority: 0.8, changeFrequency: "monthly" },
-    { path: "/resend-pricing-calculator", lastModified: RESEND_VERIFIED_ON, priority: 0.8, changeFrequency: "monthly" },
-    { path: "/beehiiv-pricing-calculator", lastModified: BEEHIIV_VERIFIED_ON, priority: 0.8, changeFrequency: "monthly" },
-    { path: "/kit-pricing-calculator", lastModified: KIT_VERIFIED_ON, priority: 0.8, changeFrequency: "monthly" },
-    { path: "/mailchimp-pricing-calculator", lastModified: MAILCHIMP_VERIFIED_ON, priority: 0.8, changeFrequency: "monthly" },
-    { path: "/mailerlite-pricing-calculator", lastModified: MAILERLITE_VERIFIED_ON, priority: 0.8, changeFrequency: "monthly" },
+    {
+      path: "/pricing-calculators",
+      lastModified: newestOf(
+        calculatorPages.map((calc) => calc.updated),
+        CALCULATOR_PAGES_UPDATED,
+      ),
+      priority: 0.8,
+      changeFrequency: "monthly",
+    },
+    // Each calculator's date is the newer of its copy edit and its price check.
+    ...calculatorPages.map((calc) => ({
+      path: calc.path,
+      lastModified: calc.updated,
+      priority: 0.8,
+      changeFrequency: "monthly" as const,
+    })),
     { path: "/how-it-works", lastModified: "2026-08-12", priority: 0.9, changeFrequency: "monthly" },
     { path: "/features", lastModified: "2026-09-18", priority: 0.8, changeFrequency: "monthly" },
     { path: "/migrate", lastModified: "2026-10-12", priority: 0.8, changeFrequency: "monthly" },

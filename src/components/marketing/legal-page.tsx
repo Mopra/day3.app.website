@@ -3,6 +3,7 @@ import * as React from "react";
 import { Container } from "@/components/marketing/container";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { SiteFooter } from "@/components/marketing/site-footer";
+import { RelatedLinks } from "@/components/marketing/related-links";
 import { JsonLd, breadcrumbSchema } from "@/components/seo/json-ld";
 
 type LegalSection = {
@@ -18,9 +19,11 @@ type LegalPageProps = {
   /** Root-relative path, e.g. "/gdpr". When set, emits a breadcrumb for search
    *  and AI answer engines. */
   path?: string;
+  /** Link-mesh refs for a "Related reading" block. Needs `path`. */
+  related?: readonly string[];
 };
 
-function LegalPage({ title, updated, intro, sections, path }: LegalPageProps) {
+function LegalPage({ title, updated, intro, sections, path, related }: LegalPageProps) {
   return (
     <>
       {path ? (
@@ -59,6 +62,18 @@ function LegalPage({ title, updated, intro, sections, path }: LegalPageProps) {
             ))}
           </div>
         </Container>
+        {/*
+          Links the mesh holds for this path (internal-links.ts). Renders
+          nothing for a legal page the mesh has no additions for.
+        */}
+        {path ? (
+          <RelatedLinks
+            refs={related ?? []}
+            path={path}
+            heading="Related reading"
+            className="border-t border-border"
+          />
+        ) : null}
       </main>
       <SiteFooter />
     </>

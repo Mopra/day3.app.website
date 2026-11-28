@@ -14,7 +14,7 @@ import { cheapestTierFor, pricingTiers, type PricingTier } from "@/lib/site";
  * template, the same FAQ shape, a sitemap entry and an llms.txt line.
  */
 
-export const PRICING_FOR_UPDATED = "2026-09-18";
+export const PRICING_FOR_UPDATED = "2026-11-29";
 
 export type Cadence = {
   /** Short label, e.g. "Weekly". */

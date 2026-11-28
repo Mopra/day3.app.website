@@ -2,54 +2,67 @@ import type { Metadata } from "next";
 
 import { ProviderPricingPage } from "@/components/marketing/provider-pricing-page";
 import { buildMetadata } from "@/lib/seo";
+import { pricingTiers } from "@/lib/site";
 import { formatCount, formatUsd } from "@/lib/resend-comparison";
+import {
+  day3PriceText,
+  getCalculatorPage,
+  perSendFaq,
+} from "@/lib/calculator-pages";
 import {
   KIT_API_IMPORT_LIVE,
   KIT_FREE_LIMIT,
   KIT_MAX_PUBLISHED,
   KIT_PRICING_URL,
   KIT_VERIFIED_ON,
+  kitCreatorTiers,
   kitModel,
   kitWorkedScenarios,
 } from "@/lib/kit-comparison";
 
-const PATH = "/kit-pricing-calculator";
+const calc = getCalculatorPage("kit");
+const PATH = calc.path;
+const entry = pricingTiers[0].price;
 
 export const metadata: Metadata = buildMetadata({
-  title: "Kit (ConvertKit) pricing calculator: Kit vs day3",
-  description:
-    "What your list costs on Kit's published Creator prices against day3's per-send price. A Kit alternative billed by emails sent, including where Kit is cheaper.",
+  title: calc.metaTitle,
+  description: calc.metaDescription,
   path: PATH,
-  ogEyebrow: "Pricing calculator",
-  ogTitle: "Kit or day3? Move the slider.",
-  keywords: [
-    "kit pricing calculator",
-    "convertkit pricing calculator",
-    "kit pricing",
-    "convertkit pricing",
-    "kit alternative",
-    "convertkit alternative",
-    "cheaper than kit",
-    "cheaper than convertkit",
-    "kit vs day3",
-  ],
+  ogEyebrow: "Kit pricing calculator",
+  ogTitle: "What your list costs on Kit (ConvertKit)",
+  keywords: calc.keywords,
 });
 
 // Read live off the snapshot, so the copy can never disagree with the table.
-const creator = (n: number, option = "yearly") =>
-  kitModel.cost(n, 0, option).priceUsd ?? 0;
+// Under Kit's free limit the model quotes Free and carries Creator as `alt`.
+const creator = (n: number, option = "yearly") => {
+  const q = kitModel.cost(n, 0, option);
+  return q.alt ? q.alt.priceUsd : (q.priceUsd ?? 0);
+};
+const creator10k = creator(10_000);
+const creator10kMonthly = creator(10_000, "monthly");
 const creator15k = creator(15_000);
 const creator25k = creator(25_000);
+const creator100k = creator(100_000);
 const creator100kMonthly = creator(100_000, "monthly");
 
 const faqs = [
   {
+    q: "How much does Kit cost for 10,000 subscribers?",
+    a: `Nothing on Kit's Free plan, which held up to ${formatCount(KIT_FREE_LIMIT)} subscribers with unlimited broadcasts on ${KIT_VERIFIED_ON}. Sequences and visual automations need Creator, which was ${formatUsd(creator10k)}/mo billed yearly or ${formatUsd(creator10kMonthly)}/mo monthly for 10,000 subscribers. Mailed weekly, the same list is 40,000 emails, ${day3PriceText(40_000)}/mo billed per send.`,
+  },
+  {
     q: "How much does Kit cost?",
     a: `On ${KIT_VERIFIED_ON}, Kit's own pricing page listed Free for up to ${formatCount(KIT_FREE_LIMIT)} subscribers, then Creator priced by list size: ${formatUsd(creator(15_000, "monthly"))}/mo for 15,000 subscribers on monthly billing, or ${formatUsd(creator15k)}/mo on yearly billing, and ${formatUsd(creator100kMonthly)}/mo monthly for 100,000. Pro costs more. Above ${formatCount(KIT_MAX_PUBLISHED)} subscribers it's a custom plan.`,
   },
+  perSendFaq(calc),
+  {
+    q: "What is a cheaper alternative to Kit (ConvertKit) for a large list?",
+    a: `A tool that bills by sends rather than subscribers. 100,000 subscribers on Kit Creator was ${formatUsd(creator100k)}/mo billed yearly on ${KIT_VERIFIED_ON}, however often you mail them. Mailed twice a month, that list is 200,000 emails, ${day3PriceText(200_000)}/mo billed per send on day3. Kit stays the better buy if you mail daily or sell through its creator tools.`,
+  },
   {
     q: "Is day3 cheaper than Kit?",
-    a: `Once a list outgrows Kit's free plan, usually by several times. A 25,000-subscriber list on Kit Creator is ${formatUsd(creator25k)}/mo on yearly billing; mailed weekly that's 100,000 emails, which is $25/mo on day3. Kit is cheaper while your list fits its Free plan, and for a large list mailed close to daily, because Kit's sends are unlimited.`,
+    a: `Once a list outgrows Kit's free plan, usually by several times. A 25,000-subscriber list on Kit Creator is ${formatUsd(creator25k)}/mo on yearly billing (checked ${KIT_VERIFIED_ON}); mailed weekly that's 100,000 emails, which is ${day3PriceText(100_000)}/mo on day3. Kit is cheaper while your list fits its Free plan, and for a large list mailed close to daily, because Kit's sends are unlimited.`,
   },
   {
     q: "What's the best Kit alternative for a software team?",
@@ -77,12 +90,31 @@ export default function KitPricingCalculatorPage() {
       provider="kit"
       model={kitModel}
       path={PATH}
-      h1="What your list costs on Kit, and on day3."
-      lede="Kit bills by how many subscribers you have. day3 bills by how many emails you send. If your Kit bill has been climbing with the list, here is the same list priced the other way."
+      answerNote={`Kit is cheaper while the list fits its Free plan, up to ${formatCount(KIT_FREE_LIMIT)} subscribers, and for a big list mailed close to daily.`}
+      lede="Kit bills by how many subscribers you have, however often you mail them. Paying per send bills only the emails that go out, with the list unlimited. If your Kit bill has been climbing with the list, move the sliders to price it the other way."
+      costCaption={`Kit billed yearly: ten months' price for twelve. Under ${formatCount(KIT_FREE_LIMIT)} subscribers this is Kit Free, which leaves out sequences and visual automations; Creator for 10,000 is ${formatUsd(creator10k)}/mo billed yearly.`}
+      pricingWorks={[
+        {
+          title: "Free up to 10,000 subscribers.",
+          body: `Kit's Free plan holds up to ${formatCount(KIT_FREE_LIMIT)} subscribers with unlimited broadcasts. Sequences and visual automations start on the paid Creator plan.`,
+        },
+        {
+          title: "Creator is priced by list size.",
+          body: `Creator has a price for each of ${kitCreatorTiers.length} subscriber tiers, from ${formatCount(kitCreatorTiers[0].max)} subscribers up to ${formatCount(KIT_MAX_PUBLISHED)}, mostly in steps of about 10,000 subscribers once the list passes 25,000. Above ${formatCount(KIT_MAX_PUBLISHED)}, Kit prices a custom plan through sales. Pro adds features and costs more at every tier.`,
+        },
+        {
+          title: "Every subscriber counts, sends don't.",
+          body: "The tier is set by everyone on the list, mailed this month or not. Sends are unlimited on every plan, so mailing more often never moves the bill and mailing less never lowers it.",
+        },
+        {
+          title: "Yearly billing is two months free.",
+          body: `Paid yearly, Kit charges ten months' price for twelve. At 100,000 subscribers that was ${formatUsd(creator100k)}/mo billed yearly against ${formatUsd(creator100kMonthly)}/mo monthly.`,
+        },
+      ]}
       meters={[
         {
           title: "Kit bills the list",
-          body: "Every subscriber counts toward your Creator tier, mailed this month or not. The bill steps up every 10,000 subscribers past 25,000.",
+          body: "Every subscriber counts toward your Creator tier, mailed this month or not. The bill steps up each time the list crosses into a bigger tier.",
         },
         {
           title: "day3 bills the sends",
@@ -98,7 +130,7 @@ export default function KitPricingCalculatorPage() {
       wins={[
         {
           title: "When the list fits Kit Free.",
-          body: `Kit's Free plan holds up to ${formatCount(KIT_FREE_LIMIT)} subscribers with unlimited broadcasts. day3's free tier only sends to your own team, so the first real email costs $1. If broadcasts are all you need and you're under ${formatCount(KIT_FREE_LIMIT)}, Kit Free costs less. Sequences and visual automations need Creator, though, and that's where the calculator's second Kit line comes in.`,
+          body: `Kit's Free plan holds up to ${formatCount(KIT_FREE_LIMIT)} subscribers with unlimited broadcasts. day3's free tier only sends to your own team, so the first real email costs ${entry}. If broadcasts are all you need and you're under ${formatCount(KIT_FREE_LIMIT)}, Kit Free costs less. Sequences and visual automations need Creator, though, and that's where the calculator's second Kit line comes in.`,
         },
         {
           title: "When you send every day.",
@@ -123,7 +155,7 @@ export default function KitPricingCalculatorPage() {
           },
           {
             title: "Import the CSV into a day3 audience",
-            body: "Upload the file; columns are matched by name, and extra columns become custom fields. Each file takes up to 5,000 rows, so split a bigger export, or script it against the API, which takes 1,000 contacts a call. The free tier holds 500 subscribers, so a bigger list needs a paid plan first, from $1/mo.",
+            body: `Upload the file; columns are matched by name, and extra columns become custom fields. Each file takes up to 5,000 rows, so split a bigger export, or script it against the API, which takes 1,000 contacts a call. The free tier holds 500 subscribers, so a bigger list needs a paid plan first, from ${entry}/mo.`,
           },
           {
             title: "Verify your domain and send a test",
@@ -163,11 +195,11 @@ export default function KitPricingCalculatorPage() {
       faqs={faqs}
       related={[
         "compare:kit-alternative",
-        "page:/mailchimp-pricing-calculator",
-        "page:/mailerlite-pricing-calculator",
+        "page:/pricing-calculators",
         "page:/beehiiv-pricing-calculator",
+        "page:/mailchimp-pricing-calculator",
+        "page:/pricing/for",
         "page:/pricing",
-        "blog:per-subscriber-vs-per-send-email-pricing",
       ]}
     />
   );

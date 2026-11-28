@@ -8,6 +8,7 @@ import { Container } from "@/components/marketing/container";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { RelatedLinks } from "@/components/marketing/related-links";
+import { CalculatorLinks } from "@/components/marketing/calculator-sections";
 import { JsonLd, breadcrumbSchema } from "@/components/seo/json-ld";
 import { buildMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
@@ -115,7 +116,13 @@ export default function PricingForHubPage() {
           </Container>
         </section>
 
+        <CalculatorLinks
+          className="border-t-0 border-b border-border"
+          intro="This page prints only day3's prices. To see the same list sizes on the tool you use now, with that tool's prices and the date we read them:"
+        />
+
         <RelatedLinks
+          path="/pricing/for"
           refs={[
             "page:/pricing",
             "page:/how-it-works",

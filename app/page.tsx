@@ -43,6 +43,7 @@ import {
 } from "@/components/seo/json-ld";
 import { cheapestTierFor, pricingTiers, siteConfig } from "@/lib/site";
 import { audiencePages } from "@/lib/audience-content";
+import { calculatorPages } from "@/lib/calculator-pages";
 
 /*
   Title and description come from the root layout's defaults, which the homepage
@@ -632,6 +633,32 @@ export default function HomePage() {
                   {cheapestTierFor(20_000).price}/mo
                 </span>
                 . Per-contact pricing bills you for all 10,000, every month.
+              </p>
+              {/*
+                The calculators are the one place the site prints competitor
+                prices, dated. Linking them here, beside the models, is both
+                the useful next click and the homepage vouching for them.
+              */}
+              <p className="mx-auto mt-3 max-w-xl text-center text-sm leading-relaxed text-muted-foreground">
+                Price your own list on the{" "}
+                {calculatorPages.map((calc, i) => (
+                  <React.Fragment key={calc.key}>
+                    {i === 0 ? null : i === calculatorPages.length - 1 ? " or " : ", "}
+                    <Link
+                      href={calc.path}
+                      className="font-medium text-foreground underline underline-offset-4 hover:text-caramel"
+                    >
+                      {calc.tool}
+                    </Link>
+                  </React.Fragment>
+                ))}{" "}
+                <Link
+                  href="/pricing-calculators"
+                  className="font-medium text-foreground underline underline-offset-4 hover:text-caramel"
+                >
+                  pricing calculator
+                </Link>
+                .
               </p>
             </Reveal>
           </Container>

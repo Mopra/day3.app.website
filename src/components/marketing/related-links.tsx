@@ -8,6 +8,11 @@ import { resolveLinks } from "@/lib/internal-links";
 type RelatedLinksProps = {
   /** Refs into the link mesh, e.g. ["feature:campaigns", "page:/pricing"]. */
   refs: readonly string[];
+  /**
+   * The page's own path. When given, the mesh appends the links it holds for
+   * that path (see `meshAdditions` in internal-links.ts).
+   */
+  path?: string;
   /** Section heading. Defaults to a neutral one. */
   heading?: string;
   className?: string;
@@ -21,10 +26,11 @@ type RelatedLinksProps = {
  */
 function RelatedLinks({
   refs,
+  path,
   heading = "Related reading",
   className,
 }: RelatedLinksProps) {
-  const links = resolveLinks(refs);
+  const links = resolveLinks(refs, path);
   if (!links.length) return null;
 
   return (

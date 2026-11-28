@@ -347,6 +347,7 @@ export default async function ComparePage({ params }: PageProps) {
 
         <RelatedLinks
           refs={page.related}
+          path={`/compare/${page.slug}`}
           heading="Keep reading"
           className="border-b border-border bg-oat/30"
         />

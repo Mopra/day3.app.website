@@ -176,6 +176,7 @@ export default async function FeatureDetailPage({ params }: PageProps) {
 
         <RelatedLinks
           refs={feature.related ?? []}
+          path={`/features/${feature.slug}`}
           heading="Related"
           className="border-b border-border bg-oat/30"
         />
