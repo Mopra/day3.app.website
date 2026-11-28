@@ -12,7 +12,71 @@
  * describe requirements as the mailbox providers state them, and where something
  * is a judgement call rather than a rule, say so. No legal advice. Nothing here
  * should need editing when a competitor changes their pricing page.
+ *
+ * The one exception is the pricing post, which works its examples out rather
+ * than asserting them: day3's side comes off the ladder in site.ts, and the
+ * competitor side and crossover come from the same dated Kit snapshot and
+ * `crossoverFor` the calculators use, printed beside the date it was read.
  */
+
+import { cheapestTierFor, pricingTiers } from "@/lib/site";
+import { formatCount, formatUsd } from "@/lib/resend-comparison";
+import { kitModel, KIT_VERIFIED_ON } from "@/lib/kit-comparison";
+import { crossoverFor, getCalculatorPage } from "@/lib/calculator-pages";
+
+// ----------------------------------------------- pricing post worked numbers
+
+/** The pricing post's example list. */
+const PRICING_LIST = 20_000;
+
+/** day3's monthly price for a send volume, off the ladder. */
+const day3Price = (emails: number) => cheapestTierFor(emails).price;
+
+/** Kit Creator for the example list, billed yearly, as the calculator reads it. */
+const kitExample = kitModel.cost(PRICING_LIST, 0, "yearly");
+const kitExamplePrice = kitExample.priceUsd === null ? "custom" : formatUsd(kitExample.priceUsd);
+
+/** The lowest sends a month at which Kit beats paying per send for the example list. */
+const kitCrossover = crossoverFor(getCalculatorPage("kit"), PRICING_LIST).wins;
+
+const crossoverSentence =
+  kitCrossover === null
+    ? `On Kit's published prices (checked ${KIT_VERIFIED_ON}), paying per send stays cheaper for a ${formatCount(PRICING_LIST)}-subscriber list at every cadence up to daily.`
+    : `On Kit's published prices (checked ${KIT_VERIFIED_ON}), paying per send stays cheaper for a ${formatCount(PRICING_LIST)}-subscriber list up to ${kitCrossover - 1} sends a month, and Kit Creator only wins from ${kitCrossover}.`;
+
+/** The weekly example, worked both ways. */
+const weeklyExample = `A ${formatCount(PRICING_LIST)}-subscriber list mailed weekly is ${formatCount(PRICING_LIST * 4)} emails a month: ${day3Price(PRICING_LIST * 4)}/mo billed per send on day3, against ${kitExamplePrice}/mo on Kit ${kitExample.plan} billed yearly (Kit prices checked ${KIT_VERIFIED_ON}).`;
+
+/** One list at several cadences, with the cheaper meter worked out against Kit. */
+const cadenceRows: [label: string, sendsPerMonth: number][] = [
+  ["Every other month", 0.5],
+  ["Monthly", 1],
+  ["Weekly", 4],
+  ["Every weekday", 22],
+  ["Daily", 30],
+];
+
+function cadenceRow([label, sends]: [string, number]): string[] {
+  const emails = PRICING_LIST * sends;
+  const day3 = cheapestTierFor(emails).priceUsd;
+  const kit = kitExample.priceUsd;
+  let better = "Per send";
+  if (kit !== null && !kitExample.lowerBound) {
+    if (kit < day3) better = "Per subscriber";
+    else if (kit === day3) better = "Level";
+  }
+  return [
+    formatCount(PRICING_LIST),
+    label,
+    formatCount(emails),
+    String(sends),
+    `${day3Price(emails)}/mo`,
+    better,
+  ];
+}
+
+const firstTier = pricingTiers[0];
+const lastTier = pricingTiers[pricingTiers.length - 1];
 
 export type Block =
   | { kind: "p"; text: string }
@@ -461,7 +525,7 @@ export const blogPosts: BlogPost[] = [
     topic: "Pricing",
     metaTitle: "Per-subscriber vs per-send email pricing: which is cheaper?",
     metaDescription:
-      "Paying per email sent is cheaper if you email your list less than once a month on average; per subscriber wins for weekly or daily senders. The one division that decides it, with calculators.",
+      "Paying per email sent is cheaper unless you mail your list close to daily, and weekly senders save the most. The one division that decides it, worked out, with calculators.",
     keywords: [
       "per subscriber vs per send pricing",
       "is paying per email send better than paying per subscriber",
@@ -472,11 +536,12 @@ export const blogPosts: BlogPost[] = [
       "unlimited subscribers email tool",
     ],
     summary:
-      "Paying per email sent is cheaper when you send fewer emails a month than you have subscribers, which is most product and SaaS lists. Paying per subscriber is cheaper when you email a small list weekly or daily. You can tell which one you are with one division: monthly sends over subscribers.",
+      "Paying per email sent is cheaper at every cadence short of close to daily, which covers weekly and monthly senders and nearly every product and SaaS list. Paying per subscriber wins when you mail a large list close to every day, or when your list is small enough for a free plan's limits. One division tells you which you are: monthly sends over subscribers.",
     keyTakeaways: [
-      "Divide your monthly sends by your subscriber count. Call it send intensity.",
-      "Below roughly 1, meaning you do not email everyone every month, per-send pricing is cheaper and the gap grows as your list does.",
-      "Above roughly 1, meaning a weekly or daily letter, per-subscriber pricing can be cheaper. Small list, high frequency is the case where it wins.",
+      "Divide your monthly sends by your subscriber count. Call it send intensity: how many emails each subscriber gets a month.",
+      `Anything short of close to daily, per-send pricing is cheaper, and the gap grows as your list does. ${weeklyExample}`,
+      `Close to daily, a per-subscriber plan's flat fee can win. ${crossoverSentence}`,
+      "A list small enough for a competitor's free plan is the other case where per subscriber wins, as long as the free plan's limits suit you.",
       "The two curves diverge over time for most software teams, because lists compound and release cadence does not.",
       "Per-subscriber pricing has a hidden cost: it makes an accurate list expensive, so it quietly encourages you to keep a worse one.",
     ],
@@ -493,20 +558,19 @@ export const blogPosts: BlogPost[] = [
             text: "Low intensity favours a per-send meter, because you are paying for the small number rather than the large one. High intensity favours a per-subscriber meter, because the subscriber count is fixed no matter how often you hit send. Everything else in this comparison is detail.",
           },
           {
+            kind: "p",
+            text: `The crossover sits much higher than most people guess. It is not at one email per subscriber a month, or even four: a per-send meter stays cheaper until each subscriber is getting an email close to every day. ${crossoverSentence}`,
+          },
+          {
             kind: "table",
-            caption: "The same list, four sending cadences",
-            head: ["Subscribers", "Cadence", "Sends / month", "Intensity", "Better meter"],
-            rows: [
-              ["20,000", "Every other month", "10,000", "0.5", "Per send"],
-              ["20,000", "Monthly", "20,000", "1.0", "Roughly level"],
-              ["20,000", "Weekly", "80,000", "4.0", "Per subscriber"],
-              ["2,000", "Daily", "60,000", "30.0", "Per subscriber, clearly"],
-            ],
+            caption: `The same list, five sending cadences. day3's bill is off its plan ladder; the cheaper meter is worked out against Kit Creator billed yearly, prices checked ${KIT_VERIFIED_ON}.`,
+            head: ["Subscribers", "Cadence", "Sends / month", "Intensity", "day3 per send", "Cheaper meter"],
+            rows: cadenceRows.map(cadenceRow),
           },
         ],
       },
       {
-        heading: "Why software teams usually land below 1",
+        heading: "Why software teams land far below the crossover",
         blocks: [
           {
             kind: "p",
@@ -584,7 +648,7 @@ export const blogPosts: BlogPost[] = [
               "[Kit vs day3](/kit-pricing-calculator): priced by subscribers.",
               "[MailerLite vs day3](/mailerlite-pricing-calculator): priced by subscribers.",
               "[beehiiv vs day3](/beehiiv-pricing-calculator): priced by subscribers.",
-              "[Resend vs day3](/resend-pricing-calculator): priced by emails sent, so this one compares two per-send ladders.",
+              "[Resend vs day3](/resend-pricing-calculator): transactional priced by emails sent, marketing priced by contacts, so this one prices both of Resend's plans against one per-send bill.",
             ],
           },
           {
@@ -598,11 +662,11 @@ export const blogPosts: BlogPost[] = [
         blocks: [
           {
             kind: "p",
-            text: "day3 meters sends only. Subscribers are unlimited on every paid plan, transactional email through the API draws on the same monthly allowance as campaigns, and there is no overage: sending pauses at the cap rather than billing past it. [The full plan ladder](/pricing) runs from $1/mo for 1,000 emails up to $220/mo for 1,000,000, and you can move between them as your sending changes.",
+            text: `day3 meters sends only. Subscribers are unlimited on every paid plan, transactional email through the API draws on the same monthly allowance as campaigns, and there is no overage: sending pauses at the cap rather than billing past it. [The full plan ladder](/pricing) runs from ${firstTier.price}/mo for ${firstTier.emails} emails up to ${lastTier.price}/mo for ${lastTier.emails}, and you can move between them as your sending changes.`,
           },
           {
             kind: "p",
-            text: "Which means the honest summary of who should pick it: if your intensity is comfortably below 1 and your list is growing, this model is built for you. If you send a daily letter to a few thousand people, it is not, and a per-subscriber tool will serve you better. [The comparisons](/compare) run the same arithmetic against specific tools if you want to check it against the one you use.",
+            text: "Which means the honest summary of who should pick it: if you mail your list anything less than close to daily, and especially if it is growing, this model is built for you. If you send a daily letter to a large list, it is not, and a per-subscriber tool will serve you better. [The comparisons](/compare) run the same arithmetic against specific tools if you want to check it against the one you use.",
           },
         ],
       },
@@ -610,11 +674,11 @@ export const blogPosts: BlogPost[] = [
     faqs: [
       {
         q: "Is paying per email send better than paying per subscriber?",
-        a: "It is cheaper if you send fewer emails a month than you have subscribers, for example a monthly or occasional newsletter to a growing list, which describes most SaaS and product teams. Paying per subscriber is better for a small list you email weekly or daily. Divide monthly sends by subscribers: below about 1, pay per send; well above 1, pay per subscriber.",
+        a: `For most lists, yes. Paying per send is cheaper at every cadence short of close to daily, which covers weekly, monthly and occasional newsletters and most SaaS and product teams. ${weeklyExample} Paying per subscriber is better for a large list you mail close to every day, or a list small enough to fit a free plan whose limits suit you.`,
       },
       {
         q: "Is per-send or per-subscriber email pricing cheaper?",
-        a: "It depends on your send intensity: monthly sends divided by subscriber count. Below about 1, meaning you do not email your whole list every month, per-send pricing is cheaper and the gap widens as the list grows. Above about 1, per-subscriber pricing can be cheaper.",
+        a: `It depends on your send intensity: monthly sends divided by subscriber count, which is how many emails each subscriber gets a month. Until that gets close to daily, per-send pricing is cheaper and the gap widens as the list grows. ${crossoverSentence}`,
       },
       {
         q: "Why does my email bill go up when I have not sent more email?",
@@ -1252,22 +1316,18 @@ export const blogPosts: BlogPost[] = [
     updated: "2026-11-29",
     readMinutes: 11,
     topic: "Compliance",
-    metaTitle: "GDPR opt-in vs opt-out for email: rules, examples, soft opt-in",
+    metaTitle: "GDPR opt-in vs opt-out for email: the rules, with examples",
     metaDescription:
       "Under the GDPR, marketing email is opt-in: the person ticks an unticked box or submits a signup form. Opt-out only works for the soft opt-in to existing customers. Examples, a table and FAQ.",
     keywords: [
       "gdpr opt in or opt out",
       "gdpr opt in vs opt out",
-      "opt in vs opt out",
       "gdpr opt in email",
       "gdpr opt out examples",
       "gdpr opt in examples",
       "gdpr unsubscribe rules",
-      "soft opt in gdpr",
-      "soft opt in vs hard opt in",
       "single opt in gdpr",
       "gdpr newsletter opt in",
-      "email marketing law opt-in",
       "eprivacy article 13 consent",
     ],
     summary:
@@ -1295,7 +1355,7 @@ export const blogPosts: BlogPost[] = [
           },
           {
             kind: "table",
-            caption: "The three models side by side",
+            caption: "The four models side by side",
             head: ["Model", "What it means", "OK for EU marketing email?"],
             rows: [
               [
@@ -1570,7 +1630,7 @@ export const blogPosts: BlogPost[] = [
         blocks: [
           {
             kind: "p",
-            text: "day3's [signup forms](/features/signup-forms) are double opt-in by default. A pending signup gets the confirmation email and nothing else until the link is clicked. The subscriber record keeps the form it came from, when they signed up, when they confirmed, and the IP address they confirmed from. Keep a dated copy of your form wording alongside it; that part is yours.",
+            text: "day3's [signup forms](/features/signup-forms) are double opt-in by default. A pending signup gets the confirmation email and nothing else until the link is clicked. The subscriber record keeps the form it came from, when they signed up, when they confirmed, and the IP address they signed up from. Keep a dated copy of your form wording alongside it; that part is yours.",
           },
           {
             kind: "p",
@@ -1595,14 +1655,6 @@ export const blogPosts: BlogPost[] = [
       {
         q: "What are examples of GDPR opt-out mechanisms?",
         a: "An unsubscribe link in every email that works in one click, a one-click List-Unsubscribe header so the mailbox's own button works, a preference page offering per-topic and full unsubscribe, and a refusal box at checkout for soft opt-in customers.",
-      },
-      {
-        q: "What is the difference between soft opt-in and hard opt-in?",
-        a: "Hard opt-in is ordinary consent: the person actively agreed to receive marketing. Soft opt-in is the ePrivacy Article 13(2) exception (regulation 22(3) of PECR in the UK): existing customers can be emailed about your own similar products without consent, as long as they could refuse at collection and in every message.",
-      },
-      {
-        q: "Is double opt-in required by the GDPR?",
-        a: "No. The GDPR never mentions double opt-in. It requires consent you can demonstrate (Article 7(1)), and double opt-in is the most practical way to produce that evidence. In Germany it is the practical standard because courts expect the sender to prove consent.",
       },
       {
         q: "Is single opt-in legal under the GDPR?",
@@ -2131,7 +2183,7 @@ export const blogPosts: BlogPost[] = [
           {
             kind: "steps",
             items: [
-              "Add a refusal option at checkout, next to the purchase: \"We'll email you about features and plans related to your subscription. [ ] No thanks.\" An unticked opt-out box or a clear unsubscribe link in the confirmation step both work; a sentence buried in the privacy policy does not.",
+              "Add a refusal option at checkout, next to the purchase: \"We'll email you about features and plans related to your subscription. [ ] No thanks.\" The refusal has to be offered on the checkout or signup page itself, at the moment you take the address: an unticked \"No thanks\" box there works. A link in a later confirmation email is too late, and a sentence buried in the privacy policy does not count.",
               "Record which customers came in through a sale and when. That date is what the soft opt-in hangs on.",
               "Record anyone who refused at checkout as never mailable for marketing.",
               "Keep the content to your own similar products. When in doubt, ask for consent instead.",
@@ -2427,7 +2479,7 @@ export const blogPosts: BlogPost[] = [
         blocks: [
           {
             kind: "p",
-            text: "day3 is built to that strictest bar by default. [Signup forms](/features/signup-forms) use double opt-in unless you turn it off, and record when the person confirmed and the IP address they confirmed from. Every campaign carries a one-click unsubscribe header and link, the footer carries your mailing address, and unsubscribes are suppressed immediately and survive re-imports.",
+            text: "day3 is built to that strictest bar by default. [Signup forms](/features/signup-forms) use double opt-in unless you turn it off, and record when the person confirmed and the IP address they signed up from. Every campaign carries a one-click unsubscribe header and link, the footer carries your mailing address, and unsubscribes are suppressed immediately and survive re-imports.",
           },
           {
             kind: "p",
@@ -2646,7 +2698,7 @@ export const blogPosts: BlogPost[] = [
           },
           {
             kind: "p",
-            text: "For email, [signup forms](/features/signup-forms) use double opt-in by default and record the form, the signup and confirmation times, and the confirming IP. Topics split email by purpose: a topic can be opt-in or opt-out, and the unsubscribe page lets someone stop one topic without leaving everything. Unsubscribes are suppressed immediately and survive re-imports. Forms can collect a phone number as a custom field, but a phone field is not SMS consent; if you want texts, add your own SMS checkbox and record it in your SMS tool. See [the GDPR page](/gdpr) and [day3 for EU companies](/for/eu-companies).",
+            text: "For email, [signup forms](/features/signup-forms) use double opt-in by default and record the form, the signup and confirmation times, and the IP address they signed up from. Topics split email by purpose: a topic can be opt-in or opt-out, and the unsubscribe page lets someone stop one topic without leaving everything. Unsubscribes are suppressed immediately and survive re-imports. Forms can collect a phone number as a custom field, but a phone field is not SMS consent; if you want texts, add your own SMS checkbox and record it in your SMS tool. See [the GDPR page](/gdpr) and [day3 for EU companies](/for/eu-companies).",
           },
         ],
       },
