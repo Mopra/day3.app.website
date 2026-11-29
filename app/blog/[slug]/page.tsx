@@ -293,6 +293,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
         <RelatedLinks
           refs={post.related}
+          path={`/blog/${post.slug}`}
           heading="Keep reading"
           className="border-b border-border"
         />

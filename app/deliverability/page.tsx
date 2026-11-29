@@ -229,7 +229,7 @@ export default function DeliverabilityPage() {
           </Container>
         </section>
         <RelatedLinks
-          refs={["blog:spf-dkim-dmarc-explained", "blog:one-click-unsubscribe-rfc-8058", "blog:transactional-and-marketing-one-domain", "feature:metrics", "feature:signup-forms", "page:/security"]}
+          refs={["page:/tools/dmarc-checker", "blog:spf-dkim-dmarc-explained", "blog:one-click-unsubscribe-rfc-8058", "blog:transactional-and-marketing-one-domain", "feature:metrics", "feature:signup-forms"]}
           heading={"Go deeper"}
           className="border-t border-border"
         />

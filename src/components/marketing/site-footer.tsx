@@ -32,6 +32,7 @@ const footerNav: { heading: string; links: FooterLink[] }[] = [
       { label: "Compare", href: "/compare" },
       { label: "Pricing", href: "/pricing" },
       { label: "Deliverability", href: "/deliverability" },
+      { label: "Free tools", href: "/tools" },
     ],
   },
   {
