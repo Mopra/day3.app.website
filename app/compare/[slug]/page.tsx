@@ -72,6 +72,33 @@ export default async function ComparePage({ params }: PageProps) {
               <h1 className="mt-2 font-display text-4xl leading-tight text-foreground sm:text-5xl">
                 {page.title}
               </h1>
+              {/*
+                The direct answer to the H1's question, first thing under it, so
+                a featured snippet or an AI assistant can lift it whole.
+              */}
+              {page.answer && (
+                <p className="mt-5 text-lg leading-relaxed text-foreground">
+                  {page.answer}
+                </p>
+              )}
+              {page.calculator && (
+                <p className="mt-3 text-sm text-muted-foreground">
+                  <Link
+                    href={page.calculator.href}
+                    className="font-medium text-foreground underline underline-offset-2 hover:text-caramel"
+                  >
+                    {page.calculator.label}
+                  </Link>{" "}
+                  or{" "}
+                  <Link
+                    href="/pricing-calculators"
+                    className="underline underline-offset-2 hover:text-caramel"
+                  >
+                    compare all the pricing calculators
+                  </Link>
+                  .
+                </p>
+              )}
               <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
                 {page.intro}
               </p>

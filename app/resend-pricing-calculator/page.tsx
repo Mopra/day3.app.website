@@ -17,8 +17,10 @@ import {
 } from "@/components/marketing/calculator-sections";
 import { buildMetadata } from "@/lib/seo";
 import { pricingTiers, siteConfig } from "@/lib/site";
+import { EmbedCalculatorSection } from "@/components/marketing/embed-calculator-section";
 import {
   day3PriceText,
+  embedSnippet,
   getCalculatorPage,
   perSendFaq,
 } from "@/lib/calculator-pages";
@@ -449,6 +451,8 @@ export default function ResendPricingCalculatorPage() {
             </div>
           </Container>
         </section>
+
+        <EmbedCalculatorSection tool={calc.tool} snippet={embedSnippet(calc)} />
 
         <RelatedLinks
           refs={[

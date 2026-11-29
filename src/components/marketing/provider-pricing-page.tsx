@@ -18,7 +18,8 @@ import {
   HowToolPricingWorks,
 } from "@/components/marketing/calculator-sections";
 import { pricingTiers, siteConfig } from "@/lib/site";
-import { getCalculatorPage } from "@/lib/calculator-pages";
+import { embedSnippet, getCalculatorPage } from "@/lib/calculator-pages";
+import { EmbedCalculatorSection } from "@/components/marketing/embed-calculator-section";
 import { formatCount, formatUsd } from "@/lib/resend-comparison";
 import {
   compare,
@@ -384,6 +385,8 @@ export function ProviderPricingPage(props: ProviderPageProps) {
             </div>
           </Container>
         </section>
+
+        <EmbedCalculatorSection tool={model.name} snippet={embedSnippet(calc)} />
 
         <RelatedLinks
           refs={props.related}

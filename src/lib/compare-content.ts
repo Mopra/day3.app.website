@@ -12,6 +12,8 @@
  * describes the other model as a model. No competitor arithmetic is invented.
  */
 
+import { cheapestTierFor } from "@/lib/site";
+
 export type CompareRow = {
   dimension: string;
   day3: string;
@@ -61,6 +63,13 @@ export type ComparePage = {
   // --- On-page content ---
   /** H1. */
   title: string;
+  /**
+   * The direct answer right under the H1: two or three sentences that answer the
+   * title's question on their own, so a featured snippet or an AI assistant can
+   * quote them whole. Names who should pick day3 and who should stay. day3's
+   * prices come off the ladder through `priceFor`; never a competitor figure.
+   */
+  answer?: string;
   /** Lede under the H1. */
   intro: string;
   /** The core model-level distinction, one tight paragraph. */
@@ -85,6 +94,9 @@ export type ComparePage = {
   /** Refs into the internal link mesh. See lib/internal-links.ts. */
   related: string[];
 };
+
+/** day3's monthly price for a send volume, read off the ladder, e.g. "$8". */
+const priceFor = (monthlyEmails: number): string => cheapestTierFor(monthlyEmails).price;
 
 /** Constant day3 facts reused across comparison rows. */
 const DAY3 = {
@@ -147,7 +159,8 @@ export const comparePages: ComparePage[] = [
   {
     slug: "resend-alternative",
     competitor: "Resend",
-    updated: "2026-08-12",
+    updated: "2026-11-29",
+    answer: `Looking for a Resend alternative? day3 sends transactional email the same way, one POST with an idempotency key and per-email status, and adds the list layer Resend leaves to you: audiences, live segments, signup forms and one-click unsubscribe, billed by emails sent with unlimited subscribers. A SaaS sending 20,000 emails a month, receipts and launch notes together, pays ${priceFor(20_000)}/mo on day3. Pick day3 if you want transactional and marketing email on one domain and one bill; stay on Resend if an email API is all you need or your templates live as React Email components.`,
     metaTitle: "A Resend alternative with the list layer built in",
     metaDescription:
       "day3 sends transactional the same shape as Resend: one POST, idempotent retries, per-email status. It brings audiences, segments, forms and compliance too.",
@@ -269,7 +282,8 @@ export const comparePages: ComparePage[] = [
   {
     slug: "mailchimp-alternative",
     competitor: "Mailchimp",
-    updated: "2026-09-18",
+    updated: "2026-11-29",
+    answer: `Looking for a Mailchimp alternative? day3 bills by emails sent instead of contacts stored, so subscribers are unlimited and a growing list never pushes you up a tier: 10,000 users mailed twice a month is 20,000 emails, or ${priceFor(20_000)}/mo. Pick day3 if you are a software team sending product updates to a big list; stay on Mailchimp if you fit inside its free plan or rely on its landing pages, ads, CRM or mature journey builder.`,
     metaTitle: "A simpler, send-priced Mailchimp alternative",
     metaDescription:
       "Mailchimp bills by audience size and bundles a full marketing suite. day3 bills by sends, keeps subscribers unlimited, and does one thing: product emails.",
@@ -366,7 +380,8 @@ export const comparePages: ComparePage[] = [
   {
     slug: "kit-alternative",
     competitor: "Kit (ConvertKit)",
-    updated: "2026-09-18",
+    updated: "2026-11-29",
+    answer: `Looking for a Kit (ConvertKit) alternative? day3 charges per email sent rather than per subscriber, so 25,000 subscribers mailed once a month is ${priceFor(25_000)}/mo and crossing the next subscriber threshold never raises the bill. Pick day3 if you are a software team announcing what shipped to a large list; stay on Kit if you sell paid subscriptions or digital products, run creator sales funnels, or mail a small list several times a week.`,
     metaTitle: "A send-priced Kit / ConvertKit alternative",
     metaDescription:
       "Kit (formerly ConvertKit) prices by subscriber count and targets creator funnels. day3 bills by sends and focuses on product updates for software teams.",
@@ -458,7 +473,8 @@ export const comparePages: ComparePage[] = [
   {
     slug: "beehiiv-alternative",
     competitor: "beehiiv",
-    updated: "2026-10-12",
+    updated: "2026-11-29",
+    answer: `Looking for a beehiiv alternative? day3 is a narrow email tool for product teams, billed by emails sent with unlimited subscribers: 40,000 subscribers mailed twice a month is ${priceFor(80_000)}/mo. Pick day3 if you want product updates and transactional email from your own domain without a media platform around them; stay on beehiiv if you earn from the newsletter through paid subscriptions, ads or referrals, or need its hosted website and archive.`,
     metaTitle: "A focused beehiiv alternative for product emails",
     metaDescription:
       "beehiiv is a growth platform for media newsletters. day3 is a small tool for product updates, with unlimited subscribers, billed by sends.",
@@ -546,7 +562,8 @@ export const comparePages: ComparePage[] = [
   {
     slug: "emailoctopus-alternative",
     competitor: "EmailOctopus",
-    updated: "2026-09-18",
+    updated: "2026-11-29",
+    answer: `Looking for an EmailOctopus alternative? day3 keeps subscribers unlimited and bills only for emails sent, so 30,000 subscribers mailed once a month is ${priceFor(30_000)}/mo and list growth on its own never moves the price. Pick day3 if your list grows faster than you send, or you want transactional email from the same domain; stay on EmailOctopus if your list is small and stable, or you depend on its landing pages.`,
     metaTitle: "An EmailOctopus alternative priced by sends",
     metaDescription:
       "EmailOctopus prices by subscribers. day3 keeps subscribers unlimited and prices by sends, which wins for a big list you mail occasionally.",
@@ -628,7 +645,8 @@ export const comparePages: ComparePage[] = [
   {
     slug: "buttondown-alternative",
     competitor: "Buttondown",
-    updated: "2026-08-12",
+    updated: "2026-11-29",
+    answer: `Looking for a Buttondown alternative? day3 is just as focused but bills by emails sent instead of subscribers, and adds hosted signup forms and transactional email from the same domain, with a visual composer where Buttondown has native Markdown. Pick day3 if your list grows faster than your sending schedule; stay on Buttondown if you write in Markdown, sell paid subscriptions, or mail a modest list every week, which is where a subscriber meter can come out cheaper.`,
     metaTitle: "A Buttondown alternative for product teams",
     metaDescription:
       "Buttondown is a minimal, markdown-first newsletter tool priced by subscribers. day3 is just as minimal, priced by sends, and built for product updates.",
@@ -719,7 +737,8 @@ export const comparePages: ComparePage[] = [
   {
     slug: "substack-alternative",
     competitor: "Substack",
-    updated: "2026-09-18",
+    updated: "2026-11-29",
+    answer: `Looking for a Substack alternative? day3 sends from your own authenticated domain on a plan billed by emails sent, with no revenue share, but it has no payments, no public archive and no discovery network. Pick day3 if the email is about your product and you want the list and the sending reputation to be yours; stay on Substack if you run a paid publication, or send a free newsletter, which costs nothing there.`,
     metaTitle: "A Substack alternative on your own domain",
     metaDescription:
       "Substack is a publishing network that takes a cut of paid subscriptions. day3 is plain email infrastructure: your domain, your list, a flat monthly plan, no revenue share.",
@@ -805,7 +824,8 @@ export const comparePages: ComparePage[] = [
   {
     slug: "mailerlite-alternative",
     competitor: "MailerLite",
-    updated: "2026-09-18",
+    updated: "2026-11-29",
+    answer: `Looking for a MailerLite alternative? day3 meters emails sent rather than subscribers stored, so 25,000 subscribers mailed twice a month is ${priceFor(50_000)}/mo, and addresses you collect but don't mail add nothing to the bill. Pick day3 if you are a software team that wants product updates and transactional email on one plan; stay on MailerLite if you use its website builder, landing pages, paid newsletters or drag-and-drop designer, or mail a small list very often.`,
     metaTitle: "A send-priced MailerLite alternative",
     metaDescription:
       "MailerLite prices by subscriber count and bundles websites, landing pages and paid newsletters. day3 bills by sends, keeps subscribers unlimited, and stays narrow.",
@@ -896,7 +916,8 @@ export const comparePages: ComparePage[] = [
   {
     slug: "loops-alternative",
     competitor: "Loops",
-    updated: "2026-09-18",
+    updated: "2026-11-29",
+    answer: `Looking for a Loops alternative? day3 is built for the same software teams but bills by emails sent instead of contacts stored, so 50,000 mostly dormant users mailed once a month is ${priceFor(50_000)}/mo. Pick day3 if you have a big, quiet list and want campaigns and transactional email on one allowance; stay on Loops if event-driven lifecycle campaigns are the core of your email, because day3's automations are an early preview.`,
     metaTitle: "A send-priced Loops alternative",
     metaDescription:
       "Loops is a well-made, developer-minded email tool that prices by contact count. day3 shares the sensibility and meters sends instead, with unlimited subscribers.",
@@ -988,7 +1009,8 @@ export const comparePages: ComparePage[] = [
   {
     slug: "brevo-alternative",
     competitor: "Brevo",
-    updated: "2026-09-18",
+    updated: "2026-11-29",
+    answer: `Looking for a Brevo alternative? Brevo already bills by emails sent, so moving to day3 is about scope rather than the pricing model: day3 does product updates and transactional email from one authenticated domain and nothing else. Pick day3 if you only use Brevo's email module and want less to run; stay on Brevo if you need its CRM, SMS, WhatsApp or chat next to your campaigns.`,
     metaTitle: "A narrower Brevo alternative, also priced by sends",
     metaDescription:
       "Brevo already bills by emails sent, so this is not a pricing argument. It is a suite with CRM, SMS and chat; day3 does product and transactional email and stops there.",
@@ -1074,7 +1096,8 @@ export const comparePages: ComparePage[] = [
   {
     slug: "postmark-alternative",
     competitor: "Postmark",
-    updated: "2026-10-20",
+    updated: "2026-11-29",
+    answer: `Looking for a Postmark alternative? day3 sends transactional email the same way, billed by emails sent, and adds audiences, segments, signup forms and consent records so newsletters go out from the same domain and allowance: 25,000 emails a month is ${priceFor(25_000)}/mo. Pick day3 if you want application mail and marketing email in one product; stay on Postmark if you only send application mail and value its long message retention, inbound processing or per-stream reputation.`,
     metaTitle: "Postmark alternative: 25,000 emails for $8/mo, not $36",
     metaDescription:
       "Postmark alternative: 25,000 emails a month is $8 on day3 and $36 to $42 on Postmark's published plans. Transactional and newsletters on one bill, with audiences, forms and consent.",
@@ -1170,7 +1193,8 @@ export const comparePages: ComparePage[] = [
   {
     slug: "mailgun-alternative",
     competitor: "Mailgun",
-    updated: "2026-09-18",
+    updated: "2026-11-29",
+    answer: `Looking for a Mailgun alternative? Both bill by emails sent, so the difference is who can use it: day3 puts a composer, audiences, segments and signup forms on top of a transactional API, so anyone on the team can send without an engineer. Pick day3 if you want application mail and product updates in one tool instead of two; stay on Mailgun if you need inbound routing, email validation, long log retention or dedicated-IP control at high volume.`,
     metaTitle: "A Mailgun alternative your whole team can use",
     metaDescription:
       "Mailgun is email infrastructure for engineers, priced by sends. day3 sends transactional the same way and adds a composer, audiences and forms the rest of the team can use.",

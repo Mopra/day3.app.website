@@ -294,6 +294,26 @@ export function getCalculatorPage(key: CalculatorKey): CalculatorPage {
   return calculatorPages.find((p) => p.key === key)!;
 }
 
+/**
+ * The embeddable copy of each calculator lives at /embed/<key>: the widget
+ * alone, noindex, frameable from any site (see the headers in next.config.ts).
+ * The snippet carries a plain followable credit link outside the iframe too,
+ * because a link inside an iframe counts for the framed page, not the host.
+ */
+export function embedPathFor(key: CalculatorKey): string {
+  return `/embed/${key}`;
+}
+
+/** Height that fits the widget at desktop width; narrower screens scroll inside. */
+export const EMBED_HEIGHT = 860;
+
+export function embedSnippet(page: CalculatorPage, origin = "https://day3.app"): string {
+  return [
+    `<iframe src="${origin}${embedPathFor(page.key)}" title="${page.linkLabel}" width="100%" height="${EMBED_HEIGHT}" style="border:0;max-width:960px" loading="lazy"></iframe>`,
+    `<p>Calculator by <a href="${origin}${page.path}">day3</a></p>`,
+  ].join("\n");
+}
+
 /** Link-mesh refs for every calculator, optionally without one. */
 export function calculatorRefs(except?: CalculatorKey): string[] {
   return calculatorPages.filter((p) => p.key !== except).map((p) => `page:${p.path}`);

@@ -133,7 +133,12 @@ function verdictLine(v: Verdict): string {
   return `${who} is ${saving}/mo cheaper${times}.`;
 }
 
-export function ResendCalculator() {
+export function ResendCalculator({
+  embedded = false,
+}: {
+  /** Inside an iframe on someone else's site: tighter, and the CTA opens a new tab. */
+  embedded?: boolean;
+} = {}) {
   const [txnIndex, setTxnIndex] = React.useState(
     indexOfStop(transactionalStops, defaultScenario.transactional),
   );
@@ -184,7 +189,12 @@ export function ResendCalculator() {
       : undefined;
 
   return (
-    <Card className="mx-auto max-w-4xl space-y-8 p-6 sm:p-8">
+    <Card
+      className={cn(
+        "mx-auto max-w-4xl",
+        embedded ? "space-y-6 p-4 sm:p-6" : "space-y-8 p-6 sm:p-8",
+      )}
+    >
       <div className="grid gap-7 sm:grid-cols-3">
         <div className="space-y-2">
           <p className="text-sm text-muted-foreground">Transactional emails</p>
@@ -320,7 +330,13 @@ export function ResendCalculator() {
         <Button
           size="lg"
           className="w-full sm:w-auto"
-          render={<a href={siteConfig.signupUrl} />}
+          render={
+            embedded ? (
+              <a href={siteConfig.signupUrl} target="_blank" rel="noopener" />
+            ) : (
+              <a href={siteConfig.signupUrl} />
+            )
+          }
         >
           Start free on day3
           <ArrowRight className="size-4" />

@@ -145,7 +145,14 @@ function sendsLabel(n: number): string {
   return `${n} a month`;
 }
 
-export function ProviderCalculator({ provider }: { provider: ProviderKey }) {
+export function ProviderCalculator({
+  provider,
+  embedded = false,
+}: {
+  provider: ProviderKey;
+  /** Inside an iframe on someone else's site: tighter, and the CTA opens a new tab. */
+  embedded?: boolean;
+}) {
   const model: ProviderModel = models[provider];
   const stops = model.subscriberStops;
 
@@ -186,7 +193,12 @@ export function ProviderCalculator({ provider }: { provider: ProviderKey }) {
   const providerFree = quote.priceUsd === 0;
 
   return (
-    <Card className="mx-auto max-w-4xl space-y-8 p-6 sm:p-8">
+    <Card
+      className={cn(
+        "mx-auto max-w-4xl",
+        embedded ? "space-y-6 p-4 sm:p-6" : "space-y-8 p-6 sm:p-8",
+      )}
+    >
       <div className="grid gap-7 sm:grid-cols-[1fr_1fr_auto]">
         <div className="space-y-2">
           <p className="text-sm text-muted-foreground">Subscribers</p>
@@ -313,7 +325,13 @@ export function ProviderCalculator({ provider }: { provider: ProviderKey }) {
         <Button
           size="lg"
           className="w-full sm:w-auto"
-          render={<a href={siteConfig.signupUrl} />}
+          render={
+            embedded ? (
+              <a href={siteConfig.signupUrl} target="_blank" rel="noopener" />
+            ) : (
+              <a href={siteConfig.signupUrl} />
+            )
+          }
         >
           Start free on day3
           <ArrowRight className="size-4" />

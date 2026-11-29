@@ -18,8 +18,10 @@ import {
 import { buildMetadata } from "@/lib/seo";
 import { pricingTiers, siteConfig } from "@/lib/site";
 import { formatCount, formatUsd } from "@/lib/resend-comparison";
+import { EmbedCalculatorSection } from "@/components/marketing/embed-calculator-section";
 import {
   day3PriceText,
+  embedSnippet,
   getCalculatorPage,
   perSendFaq,
 } from "@/lib/calculator-pages";
@@ -443,6 +445,8 @@ export default function BeehiivPricingCalculatorPage() {
             </div>
           </Container>
         </section>
+
+        <EmbedCalculatorSection tool={calc.tool} snippet={embedSnippet(calc)} />
 
         <RelatedLinks
           refs={[

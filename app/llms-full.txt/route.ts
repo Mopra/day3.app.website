@@ -150,6 +150,7 @@ function buildLlmsFullTxt(): string {
     lines.push(`URL: ${siteUrl}/compare/${page.slug}`);
     lines.push(`Last updated ${page.updated}.`);
     lines.push("");
+    if (page.answer) lines.push(`**Short answer.** ${page.answer}`, "");
     lines.push(page.intro, "");
     lines.push(`**The difference that matters.** ${page.difference}`, "");
     lines.push(`| Dimension | day3 | ${page.competitor} |`);
