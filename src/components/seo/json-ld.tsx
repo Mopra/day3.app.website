@@ -178,7 +178,8 @@ export function softwareApplicationSchema() {
     description:
       "Email marketing for startups and indie developers, billed by emails sent rather than subscriber count. Every plan includes unlimited subscribers.",
     publisher: { "@id": PRADSGAARD_LABS_ID },
-    brand: { "@id": `${siteUrl}/#organization` },
+    // The day3 brand runs the service; `brand` is not valid on a CreativeWork.
+    provider: { "@id": `${siteUrl}/#organization` },
     sameAs: productRepos,
     /*
       Points an answer engine at the API reference as this product's own
