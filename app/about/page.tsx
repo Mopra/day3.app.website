@@ -20,7 +20,6 @@ import { Reveal } from "@/components/marketing/reveal";
 import {
   JsonLd,
   breadcrumbSchema,
-  organizationSchema,
   personSchema,
 } from "@/components/seo/json-ld";
 import { buildMetadata } from "@/lib/seo";
@@ -107,7 +106,6 @@ const trustLinks = [
 export default function AboutPage() {
   return (
     <>
-      <JsonLd data={organizationSchema()} />
       <JsonLd data={personSchema()} />
       <JsonLd
         data={breadcrumbSchema([

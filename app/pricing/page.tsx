@@ -14,7 +14,6 @@ import {
   JsonLd,
   breadcrumbSchema,
   faqSchema,
-  softwareApplicationSchema,
 } from "@/components/seo/json-ld";
 import { buildMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
@@ -73,7 +72,6 @@ const faqs = [
 export default function PricingPage() {
   return (
     <>
-      <JsonLd data={softwareApplicationSchema()} />
       <JsonLd data={faqSchema(faqs.map((f) => ({ q: f.q, a: f.a })))} />
       <JsonLd data={breadcrumbSchema([
         { name: "Home", path: "/" },

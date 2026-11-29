@@ -18,7 +18,64 @@ export function JsonLd({ data }: { data: Record<string, unknown> }) {
   );
 }
 
-/** The publisher. Referenced by every other entity via @id. */
+/**
+ * The parent company, Pradsgaard Labs, which also makes exit1 and nvoke.
+ *
+ * This node is published word for word on exit1.dev, day3.app and nvoke.run.
+ * Search engines and LLMs merge nodes that share an @id into one entity, so the
+ * three sites read as three products of one company. Do not edit it here alone:
+ * any change has to land on all three sites, or the copies stop matching.
+ */
+export const PRADSGAARD_LABS_ID = "https://pradsgaardlabs.com/#organization";
+
+export const pradsgaardLabsOrganization = {
+  "@type": "Organization",
+  "@id": PRADSGAARD_LABS_ID,
+  name: "Pradsgaard Labs",
+  legalName: "Pradsgaard Labs EMV",
+  url: "https://pradsgaardlabs.com/",
+  identifier: "DK46156153",
+  founder: { "@type": "Person", name: "Morten Pradsgaard" },
+  address: { "@type": "PostalAddress", addressCountry: "DK" },
+  sameAs: ["https://github.com/Mopra"],
+  brand: [
+    { "@type": "Brand", name: "exit1", url: "https://exit1.dev" },
+    { "@type": "Brand", name: "Day3", url: "https://day3.app" },
+    { "@type": "Brand", name: "nvoke", url: "https://nvoke.run" },
+  ],
+} as const;
+
+/** The public GitHub repos for the product, as sameAs on the SoftwareApplication. */
+export const productRepos = [
+  "https://github.com/Mopra/day3.app",
+  "https://github.com/Mopra/day3.app.website",
+];
+
+/**
+ * The site-wide graph, rendered once in the root layout: the parent company,
+ * day3 as its product brand, the product itself and the website. Pages add
+ * their own page-level nodes (FAQ, breadcrumbs, articles) and point at these
+ * by @id.
+ */
+export function siteGraphSchema() {
+  // Nodes inside a @graph inherit the graph's @context.
+  const strip = (node: Record<string, unknown>) => {
+    const copy = { ...node };
+    delete copy["@context"];
+    return copy;
+  };
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      pradsgaardLabsOrganization,
+      strip(organizationSchema()),
+      strip(softwareApplicationSchema()),
+      strip(websiteSchema()),
+    ],
+  };
+}
+
+/** The day3 brand. Referenced by every other entity via @id. */
 export function organizationSchema() {
   return {
     "@context": "https://schema.org",
@@ -78,10 +135,15 @@ export function organizationSchema() {
       addressLocality: company.city,
       addressCountry: company.countryCode,
     },
-    // sameAs is the strongest entity-disambiguation signal for AI answer engines.
-    // The parent-company site is always included; social profiles join it as
-    // socialLinks is filled in.
-    sameAs: [company.website, ...socialLinks.map((link) => link.href)],
+    // day3 is a product of Pradsgaard Labs, which also makes exit1 and nvoke.
+    // The parent is referenced by @id, never sameAs: sameAs would claim day3
+    // and the company are one and the same entity.
+    parentOrganization: { "@id": PRADSGAARD_LABS_ID },
+    // sameAs is the strongest entity-disambiguation signal for AI answer
+    // engines. Social profiles join it as socialLinks is filled in.
+    ...(socialLinks.length
+      ? { sameAs: socialLinks.map((link) => link.href) }
+      : {}),
   };
 }
 
@@ -108,13 +170,16 @@ export function softwareApplicationSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
+    "@id": `${siteUrl}/#software`,
     name: "day3",
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     url: siteUrl,
     description:
       "Email marketing for startups and indie developers, billed by emails sent rather than subscriber count. Every plan includes unlimited subscribers.",
-    publisher: { "@id": `${siteUrl}/#organization` },
+    publisher: { "@id": PRADSGAARD_LABS_ID },
+    brand: { "@id": `${siteUrl}/#organization` },
+    sameAs: productRepos,
     /*
       Points an answer engine at the API reference as this product's own
       documentation. It sits on a different host, so nothing else in the graph
@@ -283,7 +348,7 @@ export function blogSchema(
 /**
  * A free in-browser tool, for the pricing calculators. Describes the calculator
  * itself, not day3: it is free to use, which is what the zero-price Offer says.
- * day3's own plans live on the SoftwareApplication entity on /pricing.
+ * day3's own plans live on the site-wide SoftwareApplication entity.
  */
 export function webApplicationSchema({
   name,

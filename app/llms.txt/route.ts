@@ -34,6 +34,11 @@ function buildLlmsTxt(): string {
   );
   lines.push("");
   lines.push(
+    "Day3 is made by Pradsgaard Labs (https://pradsgaardlabs.com), which also " +
+      "makes exit1 (https://exit1.dev) and nvoke (https://nvoke.run).",
+  );
+  lines.push("");
+  lines.push(
     `The full text of every guide and product page is available in one document ` +
       `at ${siteUrl}/llms-full.txt, which saves crawling these pages individually.`,
   );

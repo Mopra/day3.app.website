@@ -5,6 +5,7 @@ import "./globals.css";
 
 import { CtaTracking } from "@/components/analytics/cta-tracking";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
+import { JsonLd, siteGraphSchema } from "@/components/seo/json-ld";
 import { siteConfig } from "@/lib/site";
 
 const geist = Geist({
@@ -86,6 +87,9 @@ export default function RootLayout({
         >
           Skip to content
         </a>
+        {/* Site-wide entities: Pradsgaard Labs, the day3 brand, the product and
+            the website. Every page carries them, so no single page owns them. */}
+        <JsonLd data={siteGraphSchema()} />
         {children}
         {/* Fires signup_click / login_click and tags every outbound app link. */}
         <CtaTracking />

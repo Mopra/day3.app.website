@@ -55,8 +55,9 @@ import { audiencePages } from "@/lib/audience-content";
   `/features/api` for "transactional email API" would cost more organic traffic
   than the page could ever earn. Ad pages also get rewritten on a whim, and
   nothing that changes weekly should carry search rankings. That also means no
-  JSON-LD here: structured data on a noindex page is ignored, and the homepage
-  already owns the Organization / WebSite / SoftwareApplication entities.
+  page-level JSON-LD here: structured data on a noindex page is ignored, and the
+  root layout already carries the Organization / WebSite / SoftwareApplication
+  entities on every page.
   It is deliberately absent from app/sitemap.ts and from the nav for the same
   reason.
 */

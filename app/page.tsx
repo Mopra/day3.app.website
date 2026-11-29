@@ -37,9 +37,6 @@ import { PanelAutomation } from "@/components/marketing/panel-automation";
 import {
   JsonLd,
   faqSchema,
-  organizationSchema,
-  softwareApplicationSchema,
-  websiteSchema,
 } from "@/components/seo/json-ld";
 import { cheapestTierFor, pricingTiers, siteConfig } from "@/lib/site";
 import { audiencePages } from "@/lib/audience-content";
@@ -269,9 +266,6 @@ const coreFeatures = [
 export default function HomePage() {
   return (
     <>
-      <JsonLd data={organizationSchema()} />
-      <JsonLd data={websiteSchema()} />
-      <JsonLd data={softwareApplicationSchema()} />
       <JsonLd data={faqSchema(faqs)} />
 
       <SiteHeader />
