@@ -101,6 +101,20 @@ export default async function FeatureDetailPage({ params }: PageProps) {
                   {feature.docsCta.label}
                 </Button>
               ) : null}
+              {feature.listedOn?.length ? (
+                <p className="mt-4 text-sm text-muted-foreground">
+                  The MCP server is listed on{" "}
+                  {feature.listedOn.map((l, i) => (
+                    <span key={l.href}>
+                      {i > 0 ? " and " : null}
+                      <a href={l.href} className="underline underline-offset-4 hover:text-foreground">
+                        {l.label}
+                      </a>
+                    </span>
+                  ))}
+                  .
+                </p>
+              ) : null}
             </div>
           </Container>
         </section>

@@ -68,6 +68,8 @@ export type FeaturePage = {
    * deciding, and that click is the docs rather than the sign-up form.
    */
   docsCta?: { label: string; href: string };
+  /** Third-party directories that list this feature, shown under the docs button. */
+  listedOn?: { label: string; href: string }[];
 };
 
 /**
@@ -702,6 +704,13 @@ export const featurePages: FeaturePage[] = [
       ],
     },
     docsCta: { label: "Read the API docs", href: docsLinks.index.href },
+    listedOn: [
+      {
+        label: "the official MCP Registry",
+        href: "https://registry.modelcontextprotocol.io/v0/servers?search=app.day3",
+      },
+      { label: "Glama", href: "https://glama.ai/mcp/connectors/app.day3/email" },
+    ],
     related: [
       "docs:quickstart",
       "docs:mcp",
