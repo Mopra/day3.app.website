@@ -81,6 +81,18 @@ const footerNav: { heading: string; links: FooterLink[] }[] = [
   },
 ];
 
+/**
+ * The family line: the same "Made by Pradsgaard Labs" sentence that closes the
+ * exit1.dev and nvoke.run footers, in the same order, so the three sites read
+ * as one maker. Outbound links carry ?ref=day3-footer so each sister site can
+ * tell where the visit came from. Day3 points home, so it needs no ref.
+ */
+const familyLinks: FooterLink[] = [
+  { label: "exit1", href: "https://exit1.dev/?ref=day3-footer", external: true },
+  { label: "Day3", href: "/" },
+  { label: "nvoke", href: "https://nvoke.run/?ref=day3-footer", external: true },
+];
+
 function SiteFooter() {
   return (
     <footer className="border-t border-border bg-background">
@@ -189,6 +201,33 @@ function SiteFooter() {
             </p>
           </div>
         </div>
+
+        <p className="mt-6 text-center text-xs text-muted-foreground/70 sm:text-right">
+          Made by Pradsgaard Labs:{" "}
+          {familyLinks.map((link, i) => {
+            const className =
+              "rounded underline-offset-2 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+            return (
+              <React.Fragment key={link.label}>
+                {i > 0 ? ", " : null}
+                {link.external ? (
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener"
+                    className={className}
+                  >
+                    {link.label}
+                  </a>
+                ) : (
+                  <Link href={link.href} className={className}>
+                    {link.label}
+                  </Link>
+                )}
+              </React.Fragment>
+            );
+          })}
+        </p>
       </Container>
     </footer>
   );
