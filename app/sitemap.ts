@@ -6,6 +6,7 @@ import { comparePages } from "@/lib/compare-content";
 import { PRICING_FOR_UPDATED, pricingForPages } from "@/lib/pricing-for-content";
 import { CALCULATOR_PAGES_UPDATED, calculatorPages } from "@/lib/calculator-pages";
 import { audiencePages } from "@/lib/audience-content";
+import { TOOLS_HUB_PATH, TOOLS_UPDATED, toolPages } from "@/lib/tools";
 import { sortedBlogPosts } from "@/lib/blog-content";
 import { changelogEntries } from "@/lib/changelog-content";
 
@@ -59,6 +60,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...calculatorPages.map((calc) => ({
       path: calc.path,
       lastModified: calc.updated,
+      priority: 0.8,
+      changeFrequency: "monthly" as const,
+    })),
+    {
+      path: TOOLS_HUB_PATH,
+      lastModified: newestOf(
+        toolPages.map((tool) => tool.updated),
+        TOOLS_UPDATED,
+      ),
+      priority: 0.7,
+      changeFrequency: "monthly",
+    },
+    ...toolPages.map((tool) => ({
+      path: tool.path,
+      lastModified: tool.updated,
       priority: 0.8,
       changeFrequency: "monthly" as const,
     })),

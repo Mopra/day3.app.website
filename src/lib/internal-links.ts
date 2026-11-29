@@ -4,6 +4,7 @@ import { calculatorPages } from "@/lib/calculator-pages";
 import { comparePages } from "@/lib/compare-content";
 import { featurePages } from "@/lib/features-content";
 import { docsLinks, type DocsLinkKey } from "@/lib/site";
+import { toolPages } from "@/lib/tools";
 
 /**
  * The internal link mesh.
@@ -104,6 +105,19 @@ const standalonePages: Record<string, InternalLink> = {
     calculatorPages.map((calc) => [
       calc.path,
       { label: calc.linkLabel, href: calc.path, description: calc.linkDescription },
+    ]),
+  ),
+  "/tools": {
+    label: "Free email tools",
+    href: "/tools",
+    description:
+      "An SPF, DKIM and DMARC checker, a subject line checker and the pricing calculators. Free, no signup.",
+  },
+  // The free tools, resolved from their registry for the same reason.
+  ...Object.fromEntries(
+    toolPages.map((tool) => [
+      tool.path,
+      { label: tool.linkLabel, href: tool.path, description: tool.linkDescription },
     ]),
   ),
   "/compare": {
@@ -229,8 +243,20 @@ const CONSENT_POSTS = [
  * Unknown refs drop out silently, so a post that is renamed degrades to a
  * missing link rather than a failed build.
  */
+const DMARC_CHECKER = "page:/tools/dmarc-checker";
+const SUBJECT_CHECKER = "page:/tools/subject-line-checker";
+
 const meshAdditions: Record<string, readonly string[]> = {
-  "/pricing-calculators": [PER_SEND_POST],
+  "/pricing-calculators": [PER_SEND_POST, "page:/tools"],
+  // The deliverability guides send readers to the checker that tests what
+  // they just read about. The blog template passes its path for this.
+  "/blog/spf-dkim-dmarc-explained": [DMARC_CHECKER],
+  "/blog/why-email-goes-to-spam": [DMARC_CHECKER, SUBJECT_CHECKER],
+  "/blog/migrate-email-list-without-losing-deliverability": [DMARC_CHECKER],
+  "/blog/transactional-and-marketing-one-domain": [DMARC_CHECKER],
+  "/blog/one-click-unsubscribe-rfc-8058": [DMARC_CHECKER],
+  "/tools/dmarc-checker": ["page:/tools"],
+  "/tools/subject-line-checker": ["page:/tools"],
   ...Object.fromEntries(calculatorPages.map((calc) => [calc.path, [PER_SEND_POST]])),
   "/pricing": ["page:/pricing-calculators"],
   "/pricing/for": [PER_SEND_POST, "page:/pricing-calculators"],

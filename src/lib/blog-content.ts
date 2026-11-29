@@ -2739,6 +2739,675 @@ export const blogPosts: BlogPost[] = [
       "feature:signup-forms",
     ],
   },
+
+  // ------------------------------------------- 12. idempotent sending (eng)
+  /*
+    The engineering post written for the Show HN (Docs/GROWTH-PLAN.md, week 2).
+    Every mechanism here is read off the app repo, not described from memory:
+    AGENTS.md hard rules 1 and 2, docs/delivery-resilience.md, the claim and the
+    attempt stamp in src/queue/handlers/send-batch.ts, failStuckRecipients and
+    sweepTransactionalEmails in src/queue/cron.ts, mapSesError in
+    src/email/ses.ts, src/api/v1/idempotency.ts, and the pacer and daily budget
+    in src/email/send-rate.ts and send-budget.ts. If any of those change, this
+    post changes with them.
+  */
+  {
+    slug: "idempotent-email-sending-postgres-job-queue",
+    title: "Never send an email twice: idempotent sending with Postgres and a job queue",
+    published: "2026-11-29",
+    updated: "2026-11-29",
+    readMinutes: 10,
+    topic: "Engineering",
+    metaTitle: "Idempotent email sending with Postgres, SKIP LOCKED and BullMQ",
+    metaDescription:
+      "How day3 avoids duplicate emails: a Postgres status ledger, an atomic claim with FOR UPDATE SKIP LOCKED, an attempt stamp, and ambiguous SES errors that never retry.",
+    keywords: [
+      "idempotent email sending",
+      "exactly once email delivery",
+      "bullmq idempotency",
+      "postgres job queue skip locked",
+      "for update skip locked",
+      "prevent duplicate emails",
+      "aws ses retry duplicate email",
+    ],
+    summary:
+      "A job queue delivers at least once. An email cannot be unsent. This is how day3 sits between those two facts: Postgres keeps a status row per email, workers claim rows atomically, and any failure where we cannot tell whether the mail left is final instead of retried.",
+    keyTakeaways: [
+      "Exactly-once delivery across a network is not on offer. What you can build is at most one attempt per ledger row, plus automatic recovery for everything provably unsent.",
+      "Postgres is the source of truth. Queue messages carry IDs only, so a retried or duplicated message re-reads state instead of replaying content.",
+      "Rows are claimed in one statement: `UPDATE ... WHERE id IN (SELECT ... LIMIT n FOR UPDATE SKIP LOCKED)`. A retried job only sees rows still `pending`, and parallel lanes get disjoint slices.",
+      "Each row is stamped `attempted_at` immediately before the provider call. After a crash, the stamp separates \"never tried\" (safe to retry) from \"may have left\" (never retried).",
+      "SES errors are sorted by one question: did the request provably never reach SES? Only connection-phase failures and explicit refusals retry. Timeouts, resets and 5xx responses are terminal.",
+      "The cost: a crash or an ambiguous error can leave a recipient with zero emails instead of two. At most one recipient per lane per crash, and the row says so.",
+    ],
+    sections: [
+      {
+        heading: "Queues retry. Emails can't be taken back.",
+        blocks: [
+          {
+            kind: "p",
+            text: "day3 sends campaign, automation and transactional mail from a Node worker that drains a BullMQ queue in Redis. BullMQ, like most job queues, delivers at least once. A job that throws is retried with exponential backoff (5, 10, 20, 40 and 80 seconds, five attempts by default). A job whose worker stops renewing its lock is treated as stalled and handed out again. For most work that is what you want. For email it is a hazard, because the send is not idempotent: SES `SendEmail` takes no idempotency token, so calling it twice sends two emails.",
+          },
+          {
+            kind: "p",
+            text: "So \"exactly once\" is not available end to end. If the process dies after SES accepted a message but before we wrote that down, nothing on our side can know for sure whether the email left. What we can promise is narrower: each email is attempted at most once, and every failure where we can prove nothing was sent recovers on its own.",
+          },
+          {
+            kind: "p",
+            text: "The codebase states it as hard rule number one: a retried message must never duplicate an email send. A late email is recoverable. A duplicate password reset, or a newsletter that lands twice, is not.",
+          },
+        ],
+      },
+      {
+        heading: "Postgres holds the state, the queue holds IDs",
+        blocks: [
+          {
+            kind: "p",
+            text: "Every email day3 intends to send is a row before it is a job. Campaign and automation sends live in `campaign_recipients`, one row per recipient, with a unique index on `(campaign_id, email)`. Transactional mail lives in `transactional_emails`. The `status` column on those rows is the ledger: `pending` (or `queued`), then `sending`, then `sent`, `failed` or `skipped`.",
+          },
+          {
+            kind: "p",
+            text: "Queue messages carry identifiers and nothing else. The worker validates each one against a Zod schema before dispatch, because job data crosses a trust boundary: an older producer, an operator replay, a hand-written message.",
+          },
+          {
+            kind: "code",
+            caption: "The two send messages, from src/queue/messages.ts (simplified)",
+            code: "z.object({\n  type: z.literal(\"send_campaign_batch\"),\n  campaignId: id,\n  accountId: id,\n  batchSize: z.number(),\n}),\nz.object({ type: z.literal(\"send_transactional\"), emailId: id, accountId: id }),",
+          },
+          {
+            kind: "p",
+            text: "This is what makes a duplicate message harmless. A job never says \"send this email to this address\". It says \"go and look at campaign X\". If X is no longer in status `sending`, the handler logs the message as stale and returns. If it is, the handler asks Postgres which rows are still unsent, and works on those only.",
+          },
+        ],
+      },
+      {
+        heading: "Claiming rows: one UPDATE with SKIP LOCKED",
+        blocks: [
+          {
+            kind: "p",
+            text: "A batch job does not read pending rows and then send them. It flips them to `sending` and gets them back in the same statement, so no other worker can slip in between the read and the claim.",
+          },
+          {
+            kind: "code",
+            caption: "The claim, as SQL (the code builds it with Drizzle)",
+            code: "UPDATE campaign_recipients\nSET status = 'sending', locked_at = $now, attempted_at = NULL\nWHERE id IN (\n  SELECT id FROM campaign_recipients\n  WHERE campaign_id = $campaign AND status = 'pending'\n  LIMIT $n\n  FOR UPDATE SKIP LOCKED\n)\nRETURNING *;",
+          },
+          {
+            kind: "p",
+            text: "Three parts do the work:",
+          },
+          {
+            kind: "list",
+            items: [
+              "**The status filter.** A retried job runs the same statement and can only see rows that are still `pending`. Rows an earlier attempt already sent, or is still sending, are invisible to it.",
+              "**FOR UPDATE SKIP LOCKED.** day3 fans a campaign out to 8 lanes by default, each a self-chaining batch job of 100 recipients. When two lanes claim at the same moment, the inner SELECT locks the rows it picks and the other lane skips them instead of waiting. Each lane gets a disjoint slice and nobody blocks.",
+              "**RETURNING.** The worker sends exactly the rows the database handed back, never a list it computed earlier.",
+            ],
+          },
+          {
+            kind: "p",
+            text: "There is no `ORDER BY`. Every recipient of a campaign is inserted with the same `created_at`, so ordering bought nothing and made Postgres sort the remaining pending rows on every claim.",
+          },
+          {
+            kind: "p",
+            text: "Before claiming, the batch reserves monthly quota in one conditional statement that caps at the limit (`LEAST(count + n, limit)`). Two workers reading a nearly exhausted account split the remaining headroom instead of both taking it. Whatever slice the batch could not fill with real rows is released afterwards.",
+          },
+        ],
+      },
+      {
+        heading: "Stamping the attempt before the call",
+        blocks: [
+          {
+            kind: "p",
+            text: "Claiming solves retries. It does not solve crashes. If the worker is killed with 100 rows in `sending`, which of them went out?",
+          },
+          {
+            kind: "p",
+            text: "Without more information the safe answer is \"any of them\", and an earlier version of day3 acted on exactly that: a crash failed every claimed row, up to 8 lanes times 100 recipients. Now each lane sends serially and writes one more thing right before each provider call.",
+          },
+          {
+            kind: "code",
+            caption: "From src/queue/handlers/send-batch.ts (simplified)",
+            code: "const stamped = await db\n  .update(campaignRecipients)\n  .set({ attemptedAt: nowIso() })\n  .where(and(\n    eq(campaignRecipients.id, recipient.id),\n    eq(campaignRecipients.status, \"sending\"),\n  ))\n  .returning({ id: campaignRecipients.id });\n\nif (stamped.length === 0) continue; // no longer ours: do not send\n\nconst result = await emailProvider.send({ /* ... */ });",
+          },
+          {
+            kind: "p",
+            text: "The guard on `status = 'sending'` matters as much as the stamp. If the batch stalled long enough for the recovery sweep to take the row, the update returns nothing and the email is not sent. The ledger and the mailbox can disagree, but never in the direction that produces a duplicate.",
+          },
+          {
+            kind: "p",
+            text: "After a crash, a row in `sending` without `attempted_at` provably never reached SES. A row with it may have. Because each lane sends one recipient at a time, at most one row per lane can be in the second state.",
+          },
+        ],
+      },
+      {
+        heading: "Sorting SES errors: provably unsent, or maybe sent",
+        blocks: [
+          {
+            kind: "p",
+            text: "One question decides what happens to every error: did this request provably never reach SES? Only a yes allows a retry.",
+          },
+          {
+            kind: "p",
+            text: "The first place this shows up is the AWS SDK. Its default retry policy (three attempts) re-sends when a response is lost after SES accepted the message, and that duplicate would never appear in our ledger. So the SES client runs with `maxAttempts: 1`, a 3-second connection timeout and a 15-second request timeout. Retry policy lives in the send handler, where the ledger can see it.",
+          },
+          {
+            kind: "code",
+            caption: "Error classification, from src/email/ses.ts (simplified)",
+            code: "const UNSENT_NETWORK_CODES = new Set([\n  \"ECONNREFUSED\", \"ENOTFOUND\", \"EAI_AGAIN\", \"EHOSTUNREACH\", \"ENETUNREACH\",\n]);\n\n// No HTTP status and a never-connected code: the request never left this host.\nif (httpStatus === undefined && UNSENT_NETWORK_CODES.has(code)) {\n  return { status: \"transient\" };\n}\n\nswitch (name) {\n  case \"TooManyRequestsException\":\n  case \"LimitExceededException\":\n    return { status: \"rate_limited\" }; // SES refused before sending\n  case \"MessageRejected\":\n    return { status: \"failed\" };       // SES said no to this message\n  default:\n    // TimeoutError, ECONNRESET, any 5xx: the email may already be queued at SES.\n    return { status: \"failed\" };\n}",
+          },
+          {
+            kind: "table",
+            caption: "What each outcome does to the batch",
+            head: ["Outcome", "Example", "What happens"],
+            rows: [
+              [
+                "transient",
+                "DNS failure, connection refused",
+                "This row and the rest of the batch go back to `pending`. The job throws and BullMQ retries it with backoff.",
+              ],
+              [
+                "rate_limited",
+                "SES throttle, daily quota, sending paused",
+                "The remainder goes back to `pending`, the campaign pauses with a machine-readable code, and the sweep resumes it.",
+              ],
+              [
+                "failed",
+                "Timeout, connection reset, 5xx, rejected message",
+                "Terminal for this one recipient. Never retried.",
+              ],
+            ],
+          },
+          {
+            kind: "p",
+            text: "Failing recipients one by one would burn a whole audience if the cause is global, such as a missing configuration set. So a circuit breaker pauses the campaign after 10 consecutive identical failures and hands the untouched rows back to `pending`.",
+          },
+        ],
+      },
+      {
+        heading: "The sweep that cleans up after a crash",
+        blocks: [
+          {
+            kind: "p",
+            text: "A cron sweep runs every 15 minutes. One of its jobs is rows stuck in `sending` whose `locked_at` is more than 15 minutes old. Live batches re-stamp `locked_at` every 5 minutes, so a slow batch is never mistaken for a dead one.",
+          },
+          {
+            kind: "code",
+            caption: "The stuck-row rule, from src/queue/cron.ts, as SQL",
+            code: "UPDATE campaign_recipients\nSET status = 'failed', error = 'send attempt did not complete (stuck lock)'\nWHERE status = 'sending' AND locked_at < $cutoff\n  AND attempted_at IS NOT NULL;\n\nUPDATE campaign_recipients\nSET status = 'pending', locked_at = NULL, attempted_at = NULL\nWHERE status = 'sending' AND locked_at < $cutoff\n  AND attempted_at IS NULL;",
+          },
+          {
+            kind: "p",
+            text: "The same sweep then finds a campaign with pending rows and nothing in flight, and fans it out again at full lane width. The quota held for every stuck row is released. The one attempted row per lane may in fact have been delivered, so the usage counter can under-count by that much per crash. We take that over charging twice.",
+          },
+          {
+            kind: "p",
+            text: "Transactional mail follows the same rule. A row stuck in `sending` is failed. A row still `queued` with no live job is re-enqueued, which is safe because the handler's claim (`queued` to `sending`) turns a duplicate job into a no-op. A row still queued after 6 hours is failed loudly instead of delivered very late.",
+          },
+        ],
+      },
+      {
+        heading: "The failure modes, one by one",
+        blocks: [
+          {
+            kind: "table",
+            caption: "What each failure costs a recipient",
+            head: ["Failure", "What the system does", "Worst case"],
+            rows: [
+              [
+                "Worker killed mid-batch (OOM, reboot)",
+                "After 15 minutes, unattempted rows return to `pending` and the campaign fans out again. The attempted row is failed.",
+                "One recipient per lane gets nothing. Nobody gets two.",
+              ],
+              [
+                "BullMQ retries a job that half ran",
+                "The retry claims only rows still `pending`.",
+                "Nothing.",
+              ],
+              [
+                "The same job is enqueued twice",
+                "Both run the claim. SKIP LOCKED gives them disjoint rows, so they behave as two lanes. A job for a campaign no longer `sending` drops itself.",
+                "Nothing.",
+              ],
+              [
+                "Recipient generation runs twice",
+                "Inserts use `ON CONFLICT DO NOTHING` against the unique `(campaign_id, email)` index, and only the run that flips the campaign to `sending` fans out lanes.",
+                "Nothing.",
+              ],
+              [
+                "Timeout after SES accepted the message",
+                "Classified as ambiguous. The row is `failed` and never retried.",
+                "Zero emails, where one may actually have arrived.",
+              ],
+              [
+                "Connection never established",
+                "Rows back to `pending`, job retried with backoff.",
+                "A delay of seconds.",
+              ],
+              [
+                "Deploy (SIGTERM)",
+                "The batch stops between recipients and hands the remainder back to `pending`.",
+                "A pause of a few seconds.",
+              ],
+              [
+                "Redis restarts empty",
+                "Every row is still in Postgres. The sweep re-enqueues stranded transactional rows and re-fans stalled campaigns.",
+                "Up to 15 minutes late.",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        heading: "The API path: an Idempotency-Key, claimed first",
+        blocks: [
+          {
+            kind: "p",
+            text: "`POST /v1/emails` has one failure mode the worker does not: the client's own retry. A request times out on the client side, the client sends it again, and both copies arrive.",
+          },
+          {
+            kind: "p",
+            text: "The `Idempotency-Key` header is handled with a claim too. Before the handler runs, a row goes into `idempotency_keys` under a unique index on account, endpoint and key. The loser of a race gets a 409 while the winner is in progress, and a replay of the stored response once it has finished. The same key with a different body is rejected. The email row and the completed claim are written in one transaction, so a crash leaves either no email (the retry runs again) or a stored response (the retry replays). Never an email the caller was told nothing about.",
+          },
+          {
+            kind: "p",
+            text: "The row is committed before the job is enqueued. If Redis is unreachable at that moment, the caller still gets a 200 with status `queued`, and the sweep enqueues the job later. Delayed, never lost, never duplicated.",
+          },
+        ],
+      },
+      {
+        heading: "Pacing and the shared daily ceiling",
+        blocks: [
+          {
+            kind: "p",
+            text: "Two more limits sit between the ledger and SES. Both push back through the paths that already exist instead of adding new ones.",
+          },
+          {
+            kind: "list",
+            items: [
+              "**Per-second rate.** SES limits the AWS account to a number of sends per second. Every send goes through a GCRA limiter held in Redis and wrapped around the provider, so campaign lanes, transactional sends and form confirmations all draw from one budget. It targets 90% of the rate SES reports, re-read hourly because AWS raises it as reputation builds. If Redis does not answer within 2 seconds, it fails open and sends unpaced.",
+              "**24-hour ceiling.** SES also caps the account per rolling 24 hours, and that cliff would stop every customer at once. A daily budget holds back the larger of 500 emails or 2% of the ceiling for transactional mail, and refuses campaign and automation sends that would eat into it. Transactional is never refused here, because someone is waiting for that signup confirmation.",
+            ],
+          },
+          {
+            kind: "p",
+            text: "The budget's refusal reuses the exact `rate_limited` result SES returns for its own daily limit. The send handler needs no new branch: the batch goes back to `pending`, the campaign pauses with `daily_limit`, and the sweep resumes it once there is real headroom. A refusal is always provably unsent, which is the only kind of outcome allowed to retry.",
+          },
+        ],
+      },
+      {
+        heading: "The trade-off, stated plainly",
+        blocks: [
+          {
+            kind: "p",
+            text: "This design picks a side. When we cannot tell whether an email left, the recipient may get zero copies instead of two. That is a real cost. It is the right one for three reasons.",
+          },
+          {
+            kind: "list",
+            items: [
+              "**A duplicate cannot be repaired.** Two password resets, two receipts or the same newsletter twice is visible to the recipient and to the mailbox provider. Duplicates draw complaints, and complaint rate is the number that gets a sender filtered.",
+              "**A missing email can be.** A failed row is visible. Over the API, `GET /v1/emails/{id}` returns `failed` and the caller can resend deliberately. In a campaign, the recipient list shows the reason \"send attempt did not complete\".",
+              "**The cost is bounded.** Ambiguous errors are rare, and a crash costs at most one recipient per lane: 8 at the default settings, against a claimed batch that could otherwise be 800.",
+            ],
+          },
+          {
+            kind: "p",
+            text: "The other honest caveat: `failed` can be wrong in the opposite direction. A row failed after a timeout may belong to an email SES did deliver. The status means \"we will not retry this\", not \"this definitely did not arrive\".",
+          },
+        ],
+      },
+      {
+        heading: "Where day3 fits",
+        blocks: [
+          {
+            kind: "p",
+            text:
+              "If you are building this yourself, the pattern is small: a status row per email, an atomic claim, a stamp before the side effect, and an error classifier that asks one question. If you would rather not, day3 is that pipeline with campaigns, automations and transactional mail on top, billed by emails sent from " +
+              firstTier.price +
+              "/mo. [The API](/features/api) takes an `Idempotency-Key` on every send, and [deliverability](/deliverability) covers what happens after the email leaves.",
+          },
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Is exactly-once email delivery possible?",
+        a: "Not end to end. Sending an email is a call to a remote service, and if the response is lost you cannot know whether it was accepted. SES SendEmail takes no idempotency token. What you can guarantee is at most one attempt per email record, plus automatic retries for every failure where the request provably never arrived.",
+      },
+      {
+        q: "Does BullMQ guarantee a job runs only once?",
+        a: "No. BullMQ delivers at least once: failed jobs are retried, and a job whose worker stops renewing its lock is treated as stalled and run again. A custom job id can stop the same job being added twice, but it cannot stop a job running twice. Idempotency has to live in the handler, which is why day3 keys every send on a Postgres status row.",
+      },
+      {
+        q: "Why use FOR UPDATE SKIP LOCKED for a Postgres job queue?",
+        a: "It lets several workers claim work from the same table at once without blocking each other or picking the same rows. Each worker locks the rows its subquery selects, and the others skip locked rows instead of waiting. With a status filter in the same UPDATE, a claimed row can never be claimed again.",
+      },
+      {
+        q: "Why not retry a timeout from SES?",
+        a: "Because a timeout after the request was written tells you nothing about whether SES accepted it, and a retry would send a duplicate whenever it had. day3 only retries errors that prove the request never left, such as a refused connection or a DNS failure, and refusals where SES says it did not send, such as a throttle.",
+      },
+      {
+        q: "How many emails can a worker crash cost?",
+        a: "At most one recipient per send lane, because each lane sends serially and stamps every row right before its provider call. With the default 8 lanes that is 8 recipients, marked failed with the reason \"send attempt did not complete\". Every other claimed row returns to pending and goes out after the next sweep.",
+      },
+      {
+        q: "What does an Idempotency-Key do on POST /v1/emails?",
+        a: "It makes a client retry safe. The key is claimed in Postgres before the request is processed, so two requests with the same key produce one email. The second gets a 409 while the first is in progress, then a replay of the original response for 24 hours.",
+      },
+    ],
+    related: [
+      "feature:api",
+      "page:/deliverability",
+      "docs:emails",
+      "for:saas",
+      "for:indie-developers",
+      "blog:transactional-and-marketing-one-domain",
+    ],
+  },
+
+  // --------------------------------------------- 13. January switch checklist
+  /*
+    Seasonal: written for teams reviewing tool budgets at the turn of the year.
+    Dated today rather than late December on purpose: posts have no scheduling,
+    so a future date would show on a live page and put a future lastmod in the
+    sitemap, which is the unreliable-lastmod problem app/sitemap.ts exists to
+    avoid. day3 facts come from the app repo's PRODUCT.md (section 10) and
+    docs/imports.md, which are newer than this repo's Docs/PRODUCT.md on CSV
+    status handling and provider imports; the ramp numbers are RAMP_TIERS in
+    src/services/send-ramp.ts.
+  */
+  {
+    slug: "switching-email-tools-january-checklist",
+    title: "Switching email tools in January: a checklist",
+    published: "2026-11-29",
+    updated: "2026-11-29",
+    readMinutes: 9,
+    topic: "Migration",
+    metaTitle: "Switching email marketing tools in January: a checklist",
+    metaDescription:
+      "Moving providers at the new year? Export consent records and suppressions, keep your domain, ramp volume, rebuild templates and flows, and keep the old account a month.",
+    keywords: [
+      "switch email marketing provider",
+      "email migration checklist",
+      "change email provider",
+      "export email list with consent",
+      "email suppression list migration",
+      "email warm up new provider",
+      "email tool budget review",
+    ],
+    summary:
+      "January is when tool budgets get reviewed and annual plans renew, so it is when teams switch email providers. A clean switch is two to four weeks of work plus a month of overlap. This is the checklist, in order, including the parts people forget: consent records, the suppression list, and the old account's unsubscribe links.",
+    keyTakeaways: [
+      "Start before the renewal date, not after it. The work takes two to four weeks, and the old account should stay open for a month after cutover.",
+      "Export contacts with their status, consent records and custom fields, plus a separate file of bounces, complaints and unsubscribes.",
+      "Load the suppression list into the new tool before any contacts, and make sure unsubscribed people arrive as unsubscribed.",
+      "Keep your sending domain. Add the new provider's DKIM and SPF next to the old ones and leave DMARC alone.",
+      "Ramp volume: first send to your most engaged segment, then widen over days.",
+      "Inventory transactional templates and automations. Neither exports from one provider into another.",
+      "Keep the old account read-only for a month, and import its final unsubscribe list before you cancel.",
+    ],
+    sections: [
+      {
+        heading: "Why January, and when to start",
+        blocks: [
+          {
+            kind: "p",
+            text: "Many teams buy tools on annual plans and review spend at the turn of the year. If your email tool renews in January, the decision has a deadline. Check the renewal date and the notice period in your contract: some annual plans renew automatically unless you cancel ahead of time.",
+          },
+          {
+            kind: "p",
+            text: "Then work backwards. A switch that keeps your reputation intact has overlap built in: setup and import, a ramped first send, and a month where the old account stays open. If the renewal is on 15 January, starting in the second week of December is comfortable. Starting on 14 January is not.",
+          },
+          {
+            kind: "p",
+            text: "If cost is the reason, do the arithmetic before the work. Which pricing model is cheaper depends on your list size and how often you send. The [pricing calculators](/pricing-calculators) price Mailchimp, Kit, MailerLite, beehiiv and Resend from their own dated pricing pages against paying per send.",
+          },
+        ],
+      },
+      {
+        heading: "1. Export everything while you still have access",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "**Contacts with their status.** Subscribed, unsubscribed, bounced, complained, unconfirmed. The whole list, not only the active segment.",
+              "**Consent records.** Signup source, timestamp, the form or wording used, and the double opt-in confirmation time where you have it. This is your evidence of consent, and it belongs to you, not to the tool.",
+              "**Custom fields and tags** that your segments and merge tags depend on.",
+              "**The suppression list.** Hard bounces, spam complaints, manual blocks. Often a separate export, and often forgotten.",
+              "**Engagement you segment on.** Opens and clicks do not transfer to any other tool. If you send to \"opened in the last 90 days\", compute that now and export it as a field.",
+              "**Anything you want from the archive.** Past campaigns and their stats stay with the old provider.",
+              "**Templates and flows,** as HTML exports or screenshots, with copy, timings and conditions written down.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "2. Carry consent over, not only addresses",
+        blocks: [
+          {
+            kind: "p",
+            text: "Changing provider does not change who the controller is. Under the GDPR you are, and Article 7(1) requires you to be able to show that each person consented. A move that brings the addresses but leaves the signup dates and confirmation records in a cancelled account loses that evidence.",
+          },
+          {
+            kind: "p",
+            text: "So import the records with the contacts. Most tools accept extra columns as custom fields, such as `consent_source`, `consent_at` and `confirmed_at`. If your list was built with [double opt-in](/blog/gdpr-double-opt-in), keep the confirmation timestamp. If you are unsure the list meets the opt-in standard at all, [opt-in vs opt-out](/blog/gdpr-opt-in-vs-opt-out) covers the rules, and a migration is a good moment to drop the rows you cannot justify.",
+          },
+          {
+            kind: "p",
+            text: "You do not need to re-confirm a list because it moved tools. Consent is given to you, not to your provider. Do update your privacy notice and processor list if they name the old tool. A list that has not been mailed in a year or more is a different case, covered below.",
+          },
+        ],
+      },
+      {
+        heading: "3. Suppressions first, then contacts",
+        blocks: [
+          {
+            kind: "p",
+            text: "Order matters here more than anywhere. If contacts go in before the suppression list, there is a window where the new tool thinks complainers and dead addresses are mailable. A send in that window is the one migration mistake you cannot undo. [How to migrate a list without wrecking deliverability](/blog/migrate-email-list-without-losing-deliverability) explains why in detail.",
+          },
+          {
+            kind: "steps",
+            items: [
+              "Import bounces and complaints into the new tool's suppression list.",
+              "Import contacts with status preserved: unsubscribed people arrive as unsubscribed, with their original opt-out date if the tool accepts one.",
+              "Check that rows the old tool marked bounced or unconfirmed did not arrive as subscribed.",
+              "Compare counts: the source total minus the reported skips should equal what landed.",
+            ],
+          },
+          {
+            kind: "p",
+            text: "Watch for importers that read a status column loosely. An unrecognised status guessed into \"subscribed\" re-subscribes people who left. Test with a 20-row file before the full import.",
+          },
+        ],
+      },
+      {
+        heading: "4. DNS: add, don't replace",
+        blocks: [
+          {
+            kind: "p",
+            text: "Keep your sending domain or subdomain. Mailbox providers score reputation largely per domain, so reusing it carries your history over. Changing domain and provider at the same time restarts that history from zero.",
+          },
+          {
+            kind: "p",
+            text: "On the DNS side, add instead of swapping. Publish the new provider's DKIM key under its own selector and add its SPF include next to the old one. Two providers can authenticate one domain at the same time, because DKIM selectors are independent. Leave DMARC as it is. Remove the old provider's records only once the old account has stopped sending. [SPF, DKIM and DMARC explained](/blog/spf-dkim-dmarc-explained) covers alignment, and the ten-lookup limit on SPF that one extra include can push you over.",
+          },
+        ],
+      },
+      {
+        heading: "5. Ramp the volume",
+        blocks: [
+          {
+            kind: "p",
+            text: "Even on the same domain, the new tool sends from different IP addresses, and mailbox providers notice the new path. Do not open with the whole list.",
+          },
+          {
+            kind: "list",
+            items: [
+              "First send: your most engaged segment, the people who opened or clicked recently.",
+              "Read bounce and complaint rates on that send before widening. Bounces should be a fraction of a percent, complaints close to zero.",
+              "Grow volume over days, and keep a steady cadence instead of one big catch-up send.",
+              "If part of the list has not been mailed in a year, treat it as a re-permission exercise, not a warm-up.",
+            ],
+          },
+          {
+            kind: "p",
+            text: "Some providers cap new accounts for their first days. If yours does, open the account in December even if the first real send is in January, so the cap has lifted by the time you need full volume.",
+          },
+        ],
+      },
+      {
+        heading: "6. Transactional email: list every message your app sends",
+        blocks: [
+          {
+            kind: "p",
+            text: "If the old tool also sends your app's mail, this is the part that breaks quietly. Make an inventory first: password resets, magic links, receipts, invitations, trial reminders, and anything a background job sends that nobody remembers.",
+          },
+          {
+            kind: "list",
+            items: [
+              "Rebuild each template in the new tool and send a test of each to a real inbox.",
+              "Switch them one at a time, ideally behind a config flag, so you can roll one back without touching the rest.",
+              "Use an idempotency key on the send call if the API supports one, so a client retry cannot send a password reset twice.",
+              "Check that bounces and complaints on transactional mail feed the same suppression list as your campaigns.",
+              "Search your codebase and environment variables for the old provider's API key. The last reference is usually a cron job.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "7. Rebuild automations, and decide who finishes where",
+        blocks: [
+          {
+            kind: "p",
+            text: "No provider exports a flow in a form another tool can import, so automations are rebuilt by hand. Write each one down first: the trigger, every delay, every condition, and every email's copy.",
+          },
+          {
+            kind: "p",
+            text: "Then decide what happens to people already inside a flow. The clean rule: anyone mid-sequence finishes on the old tool, and anyone who enters after the cutover date enters on the new one. At cutover, turn off the old flow's entry trigger, not the whole flow, and switch your signup forms the same day so new subscribers land in the new tool.",
+          },
+        ],
+      },
+      {
+        heading: "8. Tracking links in emails you already sent",
+        blocks: [
+          {
+            kind: "p",
+            text: "Every email the old tool sent contains its links: click-tracking redirects through the old provider's domain, or through a custom tracking domain you pointed at it with a CNAME. Those redirects work only while the old provider keeps serving them. If you set up a custom tracking domain, leave its DNS record in place for the month the old account stays open, so links in recent emails keep working.",
+          },
+          {
+            kind: "p",
+            text: "In the new tool, check that link tracking is on (or deliberately off), that UTM parameters survive the redirect, and that the unsubscribe link is not wrapped in a tracker.",
+          },
+        ],
+      },
+      {
+        heading: "9. Time the cutover",
+        blocks: [
+          {
+            kind: "table",
+            caption: "A four-week switch, working back from cutover",
+            head: ["When", "What"],
+            rows: [
+              [
+                "4 weeks before",
+                "Check the renewal date and notice period. Price the new tool on your real volume. Export everything.",
+              ],
+              [
+                "3 weeks before",
+                "Set up the sending domain on the new tool. Import suppressions, then contacts. Verify counts.",
+              ],
+              [
+                "2 weeks before",
+                "Rebuild templates, segments and automations. Send tests to inboxes at Gmail, Outlook and a company domain.",
+              ],
+              [
+                "1 week before",
+                "Move transactional templates one at a time. First real campaign to the engaged segment.",
+              ],
+              [
+                "Cutover",
+                "Switch signup forms, close entry to old automations, send to the wider list.",
+              ],
+              [
+                "Cutover + 30 days",
+                "Export unsubscribes, bounces and complaints from the old account one last time and import them. Then cancel.",
+              ],
+            ],
+          },
+          {
+            kind: "p",
+            text: "Keep the cutover out of the week of a launch or a big seasonal send. If something goes wrong, you want the spare attention.",
+          },
+        ],
+      },
+      {
+        heading: "10. Keep the old account read-only for a month",
+        blocks: [
+          {
+            kind: "p",
+            text: "The old account keeps receiving events after you stop sending from it. Bounces arrive late, people mark old emails as spam, and, most important, people click the unsubscribe link in an email the old tool sent. That link unsubscribes them in the old tool, not the new one.",
+          },
+          {
+            kind: "p",
+            text: "So keep it open for about a month, with sending off and nothing scheduled. At the end, export its unsubscribes, bounces and complaints once more and import them into the new tool. Then cancel. Downgrading to the cheapest tier for that month is usually enough.",
+          },
+          {
+            kind: "note",
+            title: "The one people miss",
+            text: "Someone who unsubscribed through an old email in week three and then receives a campaign from the new tool has a fair complaint, and will often file it with the spam button. The final re-export is what prevents it.",
+          },
+        ],
+      },
+      {
+        heading: "How day3 handles it",
+        blocks: [
+          {
+            kind: "p",
+            text: "On day3, bounces and complaints are pasted into the Suppressions tab, or posted to the API, before any contacts, and suppressed addresses are filtered out of every later import. CSV import reads a `status` column: unsubscribed rows arrive as unsubscribed with an optional `unsubscribed_at`, rows marked bounced, complained or unconfirmed are skipped, and an unrecognised status is skipped and counted, never guessed into subscribed. Extra columns become custom fields, so consent records come along. From beehiiv, Kit, Mailchimp and MailerLite there is a one-click import with an API key, which maps each provider's statuses the same way and keeps the original signup date.",
+          },
+          {
+            kind: "p",
+            text: "Adding a domain never overwrites existing DNS records, so the old provider can stay live through the cutover. New accounts ramp: 250 emails on the first day, then 2,000, 10,000 and 50,000 a day, lifting after 14 days and always within the plan. Automations are rebuilt on a canvas, and transactional mail goes through one `POST /v1/emails` that takes an `Idempotency-Key`. The free tier sends real mail to your own team, 100 emails a month, so the whole switch can be rehearsed before you pay. [Moving to day3](/migrate) walks through it screen by screen.",
+          },
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "How long does it take to switch email marketing tools?",
+        a: "Plan for two to four weeks of work plus a month of overlap. Setup and import take days. The time goes into rebuilding templates and automations, ramping volume, and keeping the old account open long enough to catch late unsubscribes.",
+      },
+      {
+        q: "Do I need to re-confirm my subscribers when I change provider?",
+        a: "No. Consent is given to you as the sender, not to the tool you send with. Bring the consent records across with the contacts, and update your privacy notice if it names the old provider. Lists that have not been mailed in a year or more are a separate question.",
+      },
+      {
+        q: "Will switching providers hurt my deliverability?",
+        a: "Not much if you keep the same sending domain, import suppressions first and ramp your first sends from your most engaged subscribers. Changing domain at the same time, or mailing the whole list on day one, is what hurts.",
+      },
+      {
+        q: "Can I keep my sending domain when I switch?",
+        a: "Yes, and you should. Add the new provider's DKIM record under its own selector and its SPF include next to the old one. Both can authenticate the domain at the same time. Remove the old records only after the old account has stopped sending.",
+      },
+      {
+        q: "What happens to unsubscribe links in emails the old tool sent?",
+        a: "They still point at the old tool. Someone who unsubscribes from an old email is unsubscribed there, not in your new tool. Keep the old account open for about a month and import its final unsubscribe list before you cancel.",
+      },
+      {
+        q: "Do automations and templates transfer between email tools?",
+        a: "Generally not. Flows have to be rebuilt by hand, and HTML templates usually need rebuilding to stay editable in the new tool's builder. Write down each flow's trigger, delays, conditions and copy before you lose access.",
+      },
+    ],
+    related: [
+      "page:/migrate",
+      "page:/pricing-calculators",
+      "blog:migrate-email-list-without-losing-deliverability",
+      "blog:spf-dkim-dmarc-explained",
+      "blog:gdpr-double-opt-in",
+      "blog:gdpr-opt-in-vs-opt-out",
+      "feature:audiences",
+    ],
+  },
 ];
 
 export function getBlogPost(slug: string): BlogPost | undefined {

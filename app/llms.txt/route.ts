@@ -5,6 +5,7 @@ import { comparePages } from "@/lib/compare-content";
 import { pricingForPages } from "@/lib/pricing-for-content";
 import { calculatorPages } from "@/lib/calculator-pages";
 import { audiencePages } from "@/lib/audience-content";
+import { TOOLS_HUB_PATH, toolPages } from "@/lib/tools";
 import { sortedBlogPosts } from "@/lib/blog-content";
 import { changelogEntries } from "@/lib/changelog-content";
 import { agentSetupLlmsLines } from "@/lib/agent-setup";
@@ -131,6 +132,18 @@ function buildLlmsTxt(): string {
   }
   lines.push(`- [Deliverability](${siteUrl}/deliverability): how day3 gets your email to the inbox`);
   lines.push(`- [Guides](${siteUrl}/blog): reference writing on authentication, unsubscribe compliance, consent, and email pricing models`);
+  lines.push("");
+
+  lines.push("## Free tools");
+  lines.push("");
+  lines.push(`- [Free email tools](${siteUrl}${TOOLS_HUB_PATH}): hub for the free tools below and the pricing calculators. No signup.`);
+  // From the tool registry, so the description here matches the page's own.
+  for (const tool of toolPages) {
+    lines.push(`- [${tool.linkLabel}](${siteUrl}${tool.path}): ${tool.metaDescription}`);
+  }
+  lines.push(
+    `- The DMARC checker can be linked with a domain prefilled, and runs on arrival: ${siteUrl}/tools/dmarc-checker?domain=example.com`,
+  );
   lines.push("");
 
   /*
